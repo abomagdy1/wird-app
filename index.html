@@ -432,6 +432,8 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       dhikrAvg: 'متوسط الذكر الموحّد (ثانية للمرة)', dhikrAvgNote: 'محسوب من {n} صيغة مرجعية ({s} قصيرة، {m} متوسطة، {l} طويلة): مجموع الأزمنة {t} ث ÷ {n} = {avg} ث',
       dhikrRefTitle: 'القائمة المرجعية', dhikrLetters: 'حرف', dhikrResetAvg: 'استعادة المتوسط المحسوب', pickDhikr: 'اختر الذكر', moreDhikr: 'المزيد من الأذكار', perRep: 'لكل مرة',
       dhikrUnifiedHint: 'كل الأذكار تُحسب بمتوسط واحد موحّد',
+      withSunnah: 'مع السنة', sunnahOf: 'سنن {p}', sunnahDone: 'مُسجَّلة مع السنة', sunnahWith: 'مع السنة · {n} ركعة',
+      before: 'قبل', after: 'بعد', sunnahAdded: 'تم تسجيل الصلاة مع سنتها',
       goalMinLabel: 'دقيقة',
       lastNDays: 'آخر {n} يوماً'
     },
@@ -511,6 +513,8 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       dhikrAvg: 'Unified dhikr average (seconds per repetition)', dhikrAvgNote: 'Computed from {n} reference formulas ({s} short, {m} medium, {l} long): total {t}s ÷ {n} = {avg}s',
       dhikrRefTitle: 'Reference list', dhikrLetters: 'letters', dhikrResetAvg: 'Reset to computed average', pickDhikr: 'Choose the dhikr', moreDhikr: 'More adhkar', perRep: 'per repetition',
       dhikrUnifiedHint: 'Every dhikr uses one unified average',
+      withSunnah: 'With sunnah', sunnahOf: 'Sunnah of {p}', sunnahDone: 'Recorded with sunnah', sunnahWith: 'with sunnah · {n} rak\'ahs',
+      before: 'before', after: 'after', sunnahAdded: 'Prayer recorded with its sunnah',
       goalMinLabel: 'min',
       lastNDays: 'Last {n} days'
     }
@@ -645,6 +649,15 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   /* ---------------------------------------------------------------- entries */
   W.uid = function () { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
   W.FARD = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  /* rawatib: how many sunnah rak'ahs go before / after each obligatory prayer */
+  W.SUNNAH = {
+    fajr:    { before: 2, after: 0 },
+    dhuhr:   { before: 4, after: 2 },
+    asr:     { before: 0, after: 0 },
+    maghrib: { before: 0, after: 2 },
+    isha:    { before: 0, after: 2 }
+  };
+  W.sunnahRakahs = function (kind) { var s = W.SUNNAH[kind] || { before: 0, after: 0 }; return s.before + s.after; };
 
   W.nextStart = function (day) {
     day = day || W.nowDay();
@@ -954,13 +967,18 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   };
 
   /* ---------------------------------------------------------------- sheet */
-  W.closeSheet = function () {
+  W.closeSheet = function (fromPop) {
     var w = W.q('#sheetWrap');
     if (w) w.remove();
     W.sheetState = null;
+    if (!fromPop && W._sheetInHistory) {
+      W._sheetInHistory = false;
+      try { history.back(); } catch (e) { }
+    }
   };
   W.openSheet = function (opts) {
-    W.closeSheet();
+    W.closeSheet(true);
+    W._sheetInHistory = false;
     W.sheetState = opts;
     var wrap = document.createElement('div');
     wrap.className = 'sheet-wrap';
@@ -976,6 +994,7 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
         '</div>') +
       '</div>';
     document.body.appendChild(wrap);
+    if (!opts.noHistory) { try { history.pushState({ sheet: 1 }, '', location.hash); W._sheetInHistory = true; } catch (e) { } }
     wrap.addEventListener('click', function (ev) { if (ev.target === wrap) W.closeSheet(); });
     var first = wrap.querySelector('input:not([type=hidden]), select, textarea');
     if (first && !('ontouchstart' in window)) setTimeout(function () { first.focus(); }, 30);
@@ -1434,12 +1453,18 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   W.prayerRow = function (kind, day) {
     var e = W.fardEntry(day, kind);
     var def = W.state.settings.pdef[kind] || 0;
-    var right = e
-      ? '<span class="chip green">' + W.esc(W.fmtDur(e.sec)) + '</span>' + W.methodPill(e.method) +
+    var rak = W.sunnahRakahs(kind);
+    var right;
+    if (e) {
+      var sun = e.withSunnah && rak ? '<span class="chip gold">' + W.esc(W.t('sunnahWith', { n: rak })) + '</span>' : '';
+      right = '<span class="chip green">' + W.esc(W.fmtDur(e.sec)) + '</span>' + sun + W.methodPill(e.method) +
         '<button class="icon-btn" type="button" data-act="editEntry" data-id="' + e.id + '" aria-label="' + W.esc(W.t('edit')) + '">✎</button>' +
-        '<button class="icon-btn" type="button" data-act="delEntry" data-id="' + e.id + '" aria-label="' + W.esc(W.t('delete')) + '">✕</button>'
-      : '<button class="btn sm primary" type="button" data-act="fardAuto" data-kind="' + kind + '">' + W.esc(W.t('markDone')) + '</button>' +
+        '<button class="icon-btn" type="button" data-act="delEntry" data-id="' + e.id + '" aria-label="' + W.esc(W.t('delete')) + '">✕</button>';
+    } else {
+      right = '<button class="btn sm primary" type="button" data-act="fardAuto" data-kind="' + kind + '">' + W.esc(W.t('markDone')) + '</button>' +
+        (rak ? '<button class="btn sm" type="button" data-act="fardWithSunnah" data-kind="' + kind + '">' + W.esc(W.t('withSunnah')) + ' +' + rak + '</button>' : '') +
         '<button class="btn sm ghost" type="button" data-act="fardManual" data-kind="' + kind + '">' + W.esc(W.t('addManual')) + '</button>';
+    }
     return '<div class="prayer' + (e ? ' done' : '') + '">' +
       '<div class="picon">' + (e ? '✓' : '🕌') + '</div>' +
       '<div class="grow"><div class="pname">' + W.esc(W.t(kind)) + '</div>' +
@@ -1571,6 +1596,30 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
     W.render();
   });
 
+  W.on('fardWithSunnah', function (data) {
+    var day = W.nowDay(), kind = data.kind;
+    if (W.fardEntry(day, kind)) { W.toast(W.t('alreadyRecorded')); return; }
+    var st = W.state.settings;
+    var fardSec = (st.pdef[kind] || 0) * 60;
+    var sun = W.SUNNAH[kind] || { before: 0, after: 0 };
+    var rak = sun.before + sun.after;
+    var sunSec = rak * (st.rakahSec || 120);
+    var start = W.nextStart(day);
+    if (sun.before) start = Math.max(0, start - Math.ceil(sun.before * (st.rakahSec || 120) / 60));
+    var fard = W.addEntry({ cat: 'fard', kind: kind, sec: fardSec, method: 'auto', qty: 1, unit: null, start: start, day: day, withSunnah: true });
+    if (rak) {
+      var parts = [];
+      if (sun.before) parts.push(sun.before + ' ' + W.t('before'));
+      if (sun.after) parts.push(sun.after + ' ' + W.t('after'));
+      W.addEntry({
+        cat: 'nafl', kind: 'sunnah', qty: rak, unit: 'rakah', sec: sunSec, method: 'auto',
+        label: W.t('sunnahOf', { p: W.t(kind) }), note: parts.join(' · '),
+        start: fard.start + Math.ceil(fardSec / 60), day: day, forFard: kind
+      });
+    }
+    W.toast(W.t('sunnahAdded') + ' · ' + W.fmtDur(fardSec + sunSec));
+    W.render();
+  });
   W.on('fardManual', function (data) { W.openPrayer(data.kind); });
   W.on('prayerTap', function (data) {
     var e = W.fardEntry(W.nowDay(), data.kind);
@@ -1921,8 +1970,17 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
     return '<div class="sec">' + W.secHead(W.t('more')) + list + stat + '</div>';
   };
 
-  W.on('openSub', function (data) { W.ui.sub = data.sub; W.render(); window.scrollTo(0, 0); });
-  W.on('backSub', function () { W.ui.sub = ''; W.render(); });
+  W.on('openSub', function (data) {
+    W.ui.sub = data.sub;
+    if (W.pushView) W.pushView();
+    W.render();
+    window.scrollTo(0, 0);
+  });
+  W.on('backSub', function () {
+    if (W.ui.sub) { try { history.back(); return; } catch (e) { } }
+    W.ui.sub = '';
+    W.render();
+  });
 
   W.subHeader = function (title) {
     return '<div class="row" style="margin-bottom:12px"><button class="icon-btn" type="button" data-act="backSub" aria-label="' + W.esc(W.t('back')) + '">→</button>' +
@@ -2313,7 +2371,7 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   W.openOnboarding = function () {
     var s = W.state.settings;
     W.openSheet({
-      title: W.t('firstRun'), sub: W.t('firstRunSub'), confirmAct: 'finishOnboarding', confirmLabel: W.t('start'), actions: true,
+      title: W.t('firstRun'), sub: W.t('firstRunSub'), confirmAct: 'finishOnboarding', confirmLabel: W.t('start'), actions: true, noHistory: true,
       body: '<div class="field"><label>' + W.esc(W.t('language')) + '</label><div class="seg">' +
         '<button type="button" data-act="setLang" data-v="ar" aria-pressed="' + (s.lang === 'ar') + '">العربية</button>' +
         '<button type="button" data-act="setLang" data-v="en" aria-pressed="' + (s.lang === 'en') + '">English</button></div></div>' +
@@ -2426,9 +2484,26 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   };
   W.renderKeepScroll = function () { W.render({ keep: true, focus: '#q' }); };
 
+  function viewState() { return { tab: W.ui.tab, sub: W.ui.sub || '' }; }
+  W.pushView = function () {
+    try { history.pushState(viewState(), '', '#/' + W.ui.tab + (W.ui.sub ? '/' + W.ui.sub : '')); } catch (e) { }
+  };
+
   W.on('nav', function (data) {
+    if (data.tab === W.ui.tab && !W.ui.sub) return;
     W.ui.tab = data.tab;
     W.ui.sub = '';
+    W.pushView();
+    W.render();
+  });
+
+  window.addEventListener('popstate', function (ev) {
+    if (W.q('#sheetWrap')) { W._sheetInHistory = false; W.closeSheet(true); return; }
+    var st = ev.state;
+    if (!st || !st.tab) return;
+    if (st.tab === W.ui.tab && (st.sub || '') === (W.ui.sub || '')) return;
+    W.ui.tab = st.tab;
+    W.ui.sub = st.sub || '';
     W.render();
   });
   W.on('cycleTheme', function () {
@@ -2448,6 +2523,7 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
 
   W.init = function () {
     W.applyChrome();
+    try { history.replaceState(viewState(), '', '#/' + W.ui.tab); } catch (e) { }
     W.render();
     if (!W.state.onboarded) W.openOnboarding();
     try {
@@ -2462,4 +2538,4 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
 })();
 </script>
 </body>
-</html>
+      </html>
