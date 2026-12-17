@@ -434,6 +434,11 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       dhikrUnifiedHint: 'كل الأذكار تُحسب بمتوسط واحد موحّد',
       withSunnah: 'مع السنة', sunnahOf: 'سنن {p}', sunnahDone: 'مُسجَّلة مع السنة', sunnahWith: 'مع السنة · {n} ركعة',
       before: 'قبل', after: 'بعد', sunnahAdded: 'تم تسجيل الصلاة مع سنتها',
+      dhikrTotalLabel: 'إجمالي عدد الأذكار النهاردة', dhikrTotalHint: 'اكتب الرقم آخر اليوم — يُضرب في المتوسط الموحّد ويطلع الوقت',
+      dhikrComputed: 'الوقت المحتسب', dhikrTotalSaved: 'تم حفظ إجمالي الأذكار', dhikrTotalEmpty: 'اكتب عدد الأذكار أول',
+      morningAdhkar: 'أذكار الصباح', eveningAdhkar: 'أذكار المساء', morningHint: 'بعد الفجر', eveningHint: 'بعد العصر',
+      adhkarDone: 'تمّت القراءة', adhkarUndo: 'إلغاء', adhkarSaved: 'تم تسجيل الأذكار', adhkarRemoved: 'تم إلغاء الأذكار',
+      dhikrWeighted: 'متوسط مرجّح بتكرار كل ذكر في اليوم', dhikrRepsCol: 'التكرار اليومي',
       goalMinLabel: 'دقيقة',
       lastNDays: 'آخر {n} يوماً'
     },
@@ -515,6 +520,11 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       dhikrUnifiedHint: 'Every dhikr uses one unified average',
       withSunnah: 'With sunnah', sunnahOf: 'Sunnah of {p}', sunnahDone: 'Recorded with sunnah', sunnahWith: 'with sunnah · {n} rak\'ahs',
       before: 'before', after: 'after', sunnahAdded: 'Prayer recorded with its sunnah',
+      dhikrTotalLabel: 'Total adhkar count today', dhikrTotalHint: 'Enter the number at the end of the day — it is multiplied by the unified average',
+      dhikrComputed: 'Counted time', dhikrTotalSaved: 'Daily adhkar total saved', dhikrTotalEmpty: 'Enter a count first',
+      morningAdhkar: 'Morning adhkar', eveningAdhkar: 'Evening adhkar', morningHint: 'after Fajr', eveningHint: 'after Asr',
+      adhkarDone: 'Recited', adhkarUndo: 'Undo', adhkarSaved: 'Adhkar recorded', adhkarRemoved: 'Adhkar removed',
+      dhikrWeighted: 'Weighted by how often each is said in a day', dhikrRepsCol: 'Daily reps',
       goalMinLabel: 'min',
       lastNDays: 'Last {n} days'
     }
@@ -692,6 +702,12 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   W.entriesOf = function (day) {
     return W.state.entries.filter(function (e) { return e.day === day; }).sort(function (a, b) { return a.start - b.start || a.created - b.created; });
   };
+  W.dhikrEntry = function (day) {
+    return W.state.entries.find(function (e) { return e.day === day && e.cat === 'dhikr' && e.kind === 'total'; }) || null;
+  };
+  W.adhkarEntry = function (day, which) {
+    return W.state.entries.find(function (e) { return e.day === day && e.cat === 'dhikr' && e.kind === which; }) || null;
+  };
   W.fardEntry = function (day, kind) {
     return W.state.entries.find(function (e) { return e.day === day && e.cat === 'fard' && e.kind === kind; }) || null;
   };
@@ -829,105 +845,135 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
 })();
 
 /* ==== dhikr.js ==== */
-/* وِرد | WIRD — dhikr reference list + one unified average (computed, not assumed) */
+/* وِرد | WIRD — dhikr reference list, weighted average, morning/evening adhkar */
 (function () {
   'use strict';
   var W = window.WIRD;
 
-  /* Reference list: the well-known formulas a Muslim repeats, short → long.
-     Every entry is the formula itself; its duration is derived from the number
-     of Arabic letters it contains, at a steady recitation rate. */
-  var REF = [
-    /* — short (2–5 words) — */
-    { ar: 'سبحان الله', en: 'SubhanAllah', g: 'short' },
-    { ar: 'الحمد لله', en: 'Alhamdulillah', g: 'short' },
-    { ar: 'الله أكبر', en: 'Allahu Akbar', g: 'short' },
-    { ar: 'لا إله إلا الله', en: 'La ilaha illa Allah', g: 'short' },
-    { ar: 'أستغفر الله', en: 'Astaghfirullah', g: 'short' },
-    { ar: 'سبحان الله وبحمده', en: 'SubhanAllahi wa bihamdih', g: 'short' },
-    { ar: 'سبحان الله العظيم', en: 'SubhanAllah al-Adhim', g: 'short' },
-    { ar: 'ربي اغفر لي', en: 'Rabbighfir li', g: 'short' },
-    { ar: 'حسبي الله ونعم الوكيل', en: 'Hasbiyallahu wa ni\'mal wakil', g: 'short' },
-    { ar: 'لا حول ولا قوة إلا بالله', en: 'La hawla wa la quwwata illa billah', g: 'short' },
-    { ar: 'اللهم صل على محمد', en: 'Allahumma salli ala Muhammad', g: 'short' },
-    { ar: 'يا حي يا قيوم برحمتك أستغيث', en: 'Ya Hayyu ya Qayyum bi rahmatika astaghith', g: 'short' },
-    { ar: 'اللهم اجعل في قلبي نورا', en: 'Allahumma ij\'al fi qalbi nuran', g: 'short' },
-    { ar: 'رب اشرح لي صدري ويسر لي أمري', en: 'Rabbi ishrah li sadri wa yassir li amri', g: 'short' },
-    { ar: 'اللهم إني أسألك الجنة وأعوذ بك من النار', en: 'Allahumma inni as\'aluka al-jannah', g: 'short' },
-    { ar: 'باسمك اللهم أموت وأحيا', en: 'Bismika Allahumma amutu wa ahya', g: 'short' },
-    { ar: 'اللهم قني عذابك يوم تبعث عبادك', en: 'Allahumma qini adhabaka yawma tab\'athu ibadak', g: 'short' },
-    { ar: 'أستغفر الله العظيم وأتوب إليه', en: 'Astaghfirullah al-Adhim wa atubu ilayh', g: 'short' },
-    { ar: 'اللهم إني أسألك العفو والعافية', en: 'Allahumma inni as\'aluka al-\'afwa wal-\'afiyah', g: 'short' },
-
-    /* — medium (a clause or two) — */
-    { ar: 'سبحان الله والحمد لله ولا إله إلا الله والله أكبر', en: 'SubhanAllah wal-hamdulillah wa la ilaha illa Allah wallahu akbar', g: 'medium' },
-    { ar: 'اللهم صل وسلم على نبينا محمد', en: 'Allahumma salli wa sallim ala nabiyyina Muhammad', g: 'medium' },
-    { ar: 'لا إله إلا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير', en: 'La ilaha illa Allah wahdahu la sharika lah...', g: 'medium' },
-    { ar: 'لا إله إلا أنت سبحانك إني كنت من الظالمين', en: 'La ilaha illa anta subhanaka inni kuntu min al-zalimin', g: 'medium' },
-    { ar: 'أصبحنا وأصبح الملك لله والحمد لله', en: 'Asbahna wa asbaha al-mulku lillah (morning)', g: 'medium' },
-    { ar: 'أمسينا وأمسى الملك لله والحمد لله', en: 'Amsayna wa amsa al-mulku lillah (evening)', g: 'medium' },
-    { ar: 'اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور', en: 'Allahumma bika asbahna wa bika amsayna...', g: 'medium' },
-    { ar: 'اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام', en: 'Allahumma anta al-Salam wa minka al-Salam', g: 'medium' },
-    { ar: 'اللهم اغفر لي وارحمني واهدني وعافني وارزقني', en: 'Allahumma ighfir li warhamni wahdini wa\'afini warzuqni', g: 'medium' },
-    { ar: 'اللهم إني أعوذ بك من الهم والحزن والعجز والكسل', en: 'Allahumma inni a\'udhu bika min al-hammi wal-hazan', g: 'medium' },
-    { ar: 'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار', en: 'Rabbana atina fi al-dunya hasanah...', g: 'medium' },
-    { ar: 'اللهم إني أسألك علما نافعا ورزقا طيبا وعملا متقبلا', en: 'Allahumma inni as\'aluka \'ilman nafi\'an', g: 'medium' },
-    { ar: 'أستغفر الله لي ولوالدي وللمؤمنين والمؤمنات', en: 'Astaghfirullah li wa li-walidayya wa lil-mu\'minin', g: 'medium' },
-    { ar: 'اللهم إني أسألك من فضلك ورحمتك فإنه لا يملكها إلا أنت', en: 'Allahumma inni as\'aluka min fadlika wa rahmatik', g: 'medium' },
-    { ar: 'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور', en: 'Alhamdulillah alladhi ahyana ba\'da ma amatana', g: 'medium' },
-    { ar: 'اللهم صل وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين', en: 'Allahumma salli wa sallim wa barik ala sayyidina Muhammad', g: 'medium' },
-    { ar: 'أستغفر الله أستغفر الله أستغفر الله', en: 'Astaghfirullah ×3 (after prayer)', g: 'medium' },
-
-    /* — long (full sentences) — */
-    { ar: 'سبحان الله وبحمده سبحان الله العظيم', en: 'SubhanAllahi wa bihamdih, SubhanAllah al-Adhim', g: 'long' },
-    { ar: 'سبحان الله عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته', en: 'SubhanAllah \'adada khalqihi wa rida nafsih...', g: 'long' },
-    { ar: 'سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته', en: 'SubhanAllahi wa bihamdihi \'adada khalqihi...', g: 'long' },
-    { ar: 'الله أكبر كبيرا والحمد لله كثيرا وسبحان الله بكرة وأصيلا', en: 'Allahu akbar kabiran wal-hamdulillahi kathira', g: 'long' },
-    { ar: 'اللهم إني أسألك بأنك أنت الله الأحد الصمد الذي لم يلد ولم يولد ولم يكن له كفوا أحد', en: 'Allahumma inni as\'aluka bi-annaka anta Allah al-Ahad al-Samad', g: 'long' },
-    { ar: 'اللهم إني أعوذ بك من الكفر والفقر وأعوذ بك من عذاب القبر', en: 'Allahumma inni a\'udhu bika min al-kufri wal-faqr', g: 'long' },
-    { ar: 'اللهم إني أعوذ بك من زوال نعمتك وتحول عافيتك وفجأة نقمتك وجميع سخطك', en: 'Allahumma inni a\'udhu bika min zawali ni\'matik', g: 'long' },
-    { ar: 'رضيت بالله ربا وبالإسلام دينا وبمحمد صلى الله عليه وسلم نبيا', en: 'Raditu billahi rabban wa bil-islami dinan', g: 'long' },
-    { ar: 'أعوذ بكلمات الله التامات من شر ما خلق', en: 'A\'udhu bi-kalimatillah al-tammati min sharri ma khalaq', g: 'long' },
-    { ar: 'اللهم عافني في بدني اللهم عافني في سمعي اللهم عافني في بصري لا إله إلا أنت', en: 'Allahumma \'afini fi badani...', g: 'long' }
-  ];
-
-  /* Duration model: count the Arabic letters of the formula (spaces, diacritics
-     and punctuation excluded) and apply a steady recitation rate. The rate is
-     calibrated on the three anchors the brief already used:
-       سبحان الله (9 letters) ≈ 2 s · لا إله إلا الله (12) ≈ 3 s · الصلاة على النبي ≈ 3 s
-     which gives ~0.235 s per letter at a calm, repeatable pace. */
-  var RATE = 0.235;
-  var MIN = 1.2;
+  /* Rate calibration (seconds per Arabic letter, diacritics and spaces ignored):
+     - dhikr / du'a recited calmly: 0.235 s per letter, anchored on the brief's own
+       figures: سبحان الله (9 letters) ≈ 2 s, لا إله إلا الله (12) ≈ 3 s.
+     - Quran recitation (tartil) is slower: 0.30 s per letter. */
+  var RATE = 0.235, QURAN_RATE = 0.30, MIN = 1.2;
 
   function letters(s) {
-    var clean = s.replace(/[\u064B-\u0652\u0670\u0640]/g, '')      /* harakat, tatweel */
-      .replace(/[^\u0621-\u064A\u0660-\u0669]/g, '');              /* keep letters only */
-    return clean.length;
+    return s.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[^\u0621-\u064A\u0660-\u0669]/g, '').length;
+  }
+  function dur(text, isQuran) {
+    return Math.max(MIN, Math.round(letters(text) * (isQuran ? QURAN_RATE : RATE) * 10) / 10);
   }
 
-  REF.forEach(function (d) {
-    d.letters = letters(d.ar);
-    d.sec = Math.max(MIN, Math.round(d.letters * RATE * 10) / 10);
+  /* Reference list. `reps` = how many times that formula is realistically said in a
+     normal day, so the average reflects daily practice instead of treating a long
+     du'a and a tasbih as equally common. */
+  var REF = [
+    { ar: 'سبحان الله', reps: 165, g: 'short' },
+    { ar: 'الحمد لله', reps: 165, g: 'short' },
+    { ar: 'الله أكبر', reps: 165, g: 'short' },
+    { ar: 'لا إله إلا الله', reps: 100, g: 'short' },
+    { ar: 'أستغفر الله', reps: 115, g: 'short' },
+    { ar: 'سبحان الله وبحمده', reps: 100, g: 'short' },
+    { ar: 'الصلاة على النبي ﷺ', reps: 100, g: 'short' },
+    { ar: 'سبحان الله العظيم', reps: 50, g: 'short' },
+    { ar: 'لا حول ولا قوة إلا بالله', reps: 50, g: 'short' },
+    { ar: 'أستغفر الله العظيم وأتوب إليه', reps: 25, g: 'short' },
+    { ar: 'حسبي الله ونعم الوكيل', reps: 20, g: 'short' },
+    { ar: 'ربي اغفر لي', reps: 20, g: 'short' },
+    { ar: 'اللهم صل على محمد', reps: 50, g: 'short' },
+    { ar: 'اللهم اجعل في قلبي نورا', reps: 5, g: 'short' },
+    { ar: 'يا حي يا قيوم برحمتك أستغيث', reps: 5, g: 'short' },
+    { ar: 'اللهم إني أسألك العفو والعافية', reps: 5, g: 'short' },
+    { ar: 'باسمك اللهم أموت وأحيا', reps: 2, g: 'short' },
+    { ar: 'اللهم قني عذابك يوم تبعث عبادك', reps: 2, g: 'short' },
+    { ar: 'سبحان الله وبحمده سبحان الله العظيم', reps: 30, g: 'medium' },
+    { ar: 'سبحان الله والحمد لله ولا إله إلا الله والله أكبر', reps: 10, g: 'medium' },
+    { ar: 'لا إله إلا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير', reps: 10, g: 'medium' },
+    { ar: 'اللهم صل وسلم على نبينا محمد', reps: 20, g: 'medium' },
+    { ar: 'اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام', reps: 5, g: 'medium' },
+    { ar: 'اللهم اغفر لي وارحمني واهدني وعافني وارزقني', reps: 5, g: 'medium' },
+    { ar: 'أستغفر الله أستغفر الله أستغفر الله', reps: 5, g: 'medium' },
+    { ar: 'اللهم إني أعوذ بك من الهم والحزن والعجز والكسل', reps: 2, g: 'medium' },
+    { ar: 'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار', reps: 2, g: 'medium' },
+    { ar: 'اللهم إني أسألك علما نافعا ورزقا طيبا وعملا متقبلا', reps: 2, g: 'medium' },
+    { ar: 'أستغفر الله لي ولوالدي وللمؤمنين والمؤمنات', reps: 2, g: 'medium' },
+    { ar: 'اللهم إني أسألك من فضلك ورحمتك فإنه لا يملكها إلا أنت', reps: 2, g: 'medium' },
+    { ar: 'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور', reps: 2, g: 'medium' },
+    { ar: 'اللهم صل وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين', reps: 2, g: 'medium' },
+    { ar: 'لا إله إلا أنت سبحانك إني كنت من الظالمين', reps: 3, g: 'medium' },
+    { ar: 'اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور', reps: 2, g: 'long' },
+    { ar: 'سبحان الله عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته', reps: 3, g: 'long' },
+    { ar: 'سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته', reps: 1, g: 'long' },
+    { ar: 'الله أكبر كبيرا والحمد لله كثيرا وسبحان الله بكرة وأصيلا', reps: 1, g: 'long' },
+    { ar: 'اللهم إني أسألك بأنك أنت الله الأحد الصمد الذي لم يلد ولم يولد ولم يكن له كفوا أحد', reps: 1, g: 'long' },
+    { ar: 'اللهم إني أعوذ بك من الكفر والفقر وأعوذ بك من عذاب القبر', reps: 2, g: 'long' },
+    { ar: 'اللهم إني أعوذ بك من زوال نعمتك وتحول عافيتك وفجأة نقمتك وجميع سخطك', reps: 1, g: 'long' },
+    { ar: 'رضيت بالله ربا وبالإسلام دينا وبمحمد صلى الله عليه وسلم نبيا', reps: 3, g: 'long' },
+    { ar: 'أعوذ بكلمات الله التامات من شر ما خلق', reps: 3, g: 'long' },
+    { ar: 'اللهم عافني في بدني اللهم عافني في سمعي اللهم عافني في بصري لا إله إلا أنت', reps: 3, g: 'long' },
+    { ar: 'اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت', reps: 1, g: 'long' },
+    { ar: 'اللهم إني أصبحت منك في نعمة وعافية وستر فأتمم علي نعمتك وعافيتك وسترك في الدنيا والآخرة', reps: 3, g: 'long' },
+    { ar: 'اللهم إني أمسيت منك في نعمة وعافية وستر فأتمم علي نعمتك وعافيتك وسترك في الدنيا والآخرة', reps: 3, g: 'long' }
+  ];
+  REF.forEach(function (d) { d.letters = letters(d.ar); d.sec = dur(d.ar, false); });
+
+  /* Weighted average = Σ(time × daily repetitions) ÷ Σ(daily repetitions). */
+  var sumW = 0, sumReps = 0;
+  REF.forEach(function (d) { sumW += d.sec * d.reps; sumReps += d.reps; });
+  var avg = Math.round((sumW / sumReps) * 100) / 100;
+
+  /* Morning / evening adhkar: the standard set, recited once each (×reps where the
+     sunnah repeats it). Quran verses are timed at the Quran rate. */
+  var MORNING = [
+    { ar: 'آية الكرسي: الله لا إله إلا هو الحي القيوم لا تأخذه سنة ولا نوم له ما في السماوات وما في الأرض من ذا الذي يشفع عنده إلا بإذنه يعلم ما بين أيديهم وما خلفهم ولا يحيطون بشيء من علمه إلا بما شاء وسع كرسيه السماوات والأرض ولا يئوده حفظهما وهو العلي العظيم', reps: 1, quran: true },
+    { ar: 'قل هو الله أحد', reps: 3, quran: true },
+    { ar: 'قل أعوذ برب الفلق', reps: 3, quran: true },
+    { ar: 'قل أعوذ برب الناس', reps: 3, quran: true },
+    { ar: 'أصبحنا وأصبح الملك لله والحمد لله لا إله إلا الله وحده لا شريك له', reps: 1 },
+    { ar: 'اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور', reps: 1 },
+    { ar: 'اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت', reps: 1 },
+    { ar: 'اللهم إني أصبحت منك في نعمة وعافية وستر فأتمم علي نعمتك وعافيتك وسترك في الدنيا والآخرة', reps: 3 },
+    { ar: 'اللهم عافني في بدني اللهم عافني في سمعي اللهم عافني في بصري لا إله إلا أنت', reps: 3 },
+    { ar: 'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم', reps: 7 },
+    { ar: 'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم', reps: 3 },
+    { ar: 'رضيت بالله ربا وبالإسلام دينا وبمحمد صلى الله عليه وسلم نبيا', reps: 3 },
+    { ar: 'يا حي يا قيوم لا إله إلا أنت أستغفرك وأتوب إليك', reps: 1 },
+    { ar: 'سبحان الله وبحمده', reps: 100 }
+  ];
+  var EVENING = MORNING.map(function (x, i) {
+    if (i === 4) return { ar: 'أمسينا وأمسى الملك لله والحمد لله لا إله إلا الله وحده لا شريك له', reps: 1 };
+    if (i === 5) return { ar: 'اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير', reps: 1 };
+    if (i === 7) return { ar: 'اللهم إني أمسيت منك في نعمة وعافية وستر فأتمم علي نعمتك وعافيتك وسترك في الدنيا والآخرة', reps: 3 };
+    return { ar: x.ar, reps: x.reps, quran: x.quran };
   });
 
-  var sum = REF.reduce(function (s, d) { return s + d.sec; }, 0);
-  var avg = Math.round((sum / REF.length) * 10) / 10;
+  function setTime(list) {
+    var total = 0;
+    list.forEach(function (x) { total += dur(x.ar, !!x.quran) * x.reps; });
+    return Math.round(total);
+  }
+  MORNING.forEach(function (x) { x.sec = dur(x.ar, !!x.quran); });
+  EVENING.forEach(function (x) { x.sec = dur(x.ar, !!x.quran); });
 
   W.DHIKR_REF = REF;
   W.DHIKR_RATE = RATE;
+  W.DHIKR_QURAN_RATE = QURAN_RATE;
   W.DHIKR_AVG = avg;
   W.DHIKR_STATS = {
     count: REF.length,
-    sum: Math.round(sum * 10) / 10,
+    reps: sumReps,
+    weightedSum: Math.round(sumW * 10) / 10,
     avg: avg,
-    short: REF.filter(function (d) { return d.g === 'short'; }).length,
-    medium: REF.filter(function (d) { return d.g === 'medium'; }).length,
-    long: REF.filter(function (d) { return d.g === 'long'; }).length,
-    min: Math.min.apply(null, REF.map(function (d) { return d.sec; })),
-    max: Math.max.apply(null, REF.map(function (d) { return d.sec; }))
+    plainMean: Math.round((REF.reduce(function (s, d) { return s + d.sec; }, 0) / REF.length) * 100) / 100,
+    shortMean: (function () { var a = REF.filter(function (d) { return d.g === 'short'; }); return Math.round(a.reduce(function (s, d) { return s + d.sec; }, 0) / a.length * 100) / 100; })(),
+    longMean: (function () { var a = REF.filter(function (d) { return d.g === 'long'; }); return Math.round(a.reduce(function (s, d) { return s + d.sec; }, 0) / a.length * 100) / 100; })()
   };
 
-  /* one unified average, used for every dhikr entry */
+  W.MORNING = MORNING;
+  W.EVENING = EVENING;
+  W.MORNING_SEC = setTime(MORNING);
+  W.EVENING_SEC = setTime(EVENING);
+
+  /* one unified average for the daily dhikr total */
   W.dhikrSec = function () {
     var s = W.state && W.state.settings;
     var v = s && s.dhikrSec;
@@ -1465,11 +1511,26 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
         (rak ? '<button class="btn sm" type="button" data-act="fardWithSunnah" data-kind="' + kind + '">' + W.esc(W.t('withSunnah')) + ' +' + rak + '</button>' : '') +
         '<button class="btn sm ghost" type="button" data-act="fardManual" data-kind="' + kind + '">' + W.esc(W.t('addManual')) + '</button>';
     }
+    var adhkar = '';
+    if (kind === 'fajr' || kind === 'asr') {
+      var which = kind === 'fajr' ? 'morning' : 'evening';
+      var label = kind === 'fajr' ? W.t('morningAdhkar') : W.t('eveningAdhkar');
+      var hint = kind === 'fajr' ? W.t('morningHint') : W.t('eveningHint');
+      var secs = kind === 'fajr' ? W.MORNING_SEC : W.EVENING_SEC;
+      var done = W.adhkarEntry(day, which);
+      adhkar = '<div class="prayer" style="margin-top:8px;background:var(--card)">' +
+        '<div class="picon">' + (done ? '✓' : '🌤') + '</div>' +
+        '<div class="grow"><div class="pname">' + W.esc(label) + '</div>' +
+        '<div class="pmeta">' + W.esc(hint) + ' · ' + W.esc(W.fmtDur(secs)) + ' · ' + (done ? W.esc(W.t('adhkarDone')) : W.esc(W.t('notRecorded'))) + '</div></div>' +
+        '<div class="end">' + (done
+          ? '<button class="btn sm ghost" type="button" data-act="adhkarToggle" data-which="' + which + '">' + W.esc(W.t('adhkarUndo')) + '</button>'
+          : '<button class="btn sm primary" type="button" data-act="adhkarToggle" data-which="' + which + '">' + W.esc(W.t('adhkarDone')) + '</button>') + '</div></div>';
+    }
     return '<div class="prayer' + (e ? ' done' : '') + '">' +
       '<div class="picon">' + (e ? '✓' : '🕌') + '</div>' +
       '<div class="grow"><div class="pname">' + W.esc(W.t(kind)) + '</div>' +
       '<div class="pmeta">' + (e ? W.esc(W.t('recorded')) + ' · ' + W.fmtClock(e.start) : def + ' ' + W.t('minutesShort') + ' · ' + W.esc(W.t('notRecorded'))) + '</div></div>' +
-      '<div class="end">' + right + '</div></div>';
+      '<div class="end">' + right + '</div></div>' + adhkar;
   };
 
   W.timelineHTML = function (list, opts) {
@@ -1559,12 +1620,14 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       }).join('') + '</div>' +
       '<p class="hint" style="margin-top:8px">' + W.esc(W.t('rakahDuration')) + ': ' + W.state.settings.rakahSec + 's</p></div>';
 
-    var dhikr = '<div class="card"><div class="picks">' +
-      W.DHIKR_REF.slice(0, 6).map(function (x, i) {
-        return '<button type="button" class="pick" data-act="dhikrOpen" data-i="' + i + '">' + W.esc(x.ar) + '</button>';
-      }).join('') +
-      '<button type="button" class="pick" data-act="dhikrOpen" data-i="-1">+ ' + W.esc(W.t('moreDhikr')) + '</button></div>' +
-      '<p class="hint" style="margin-top:8px">' + W.esc(W.t('dhikrUnifiedHint')) + ': ' + W.dhikrSec() + ' ' + W.t('seconds') + ' / ' + W.t('perRep') + '</p></div>';
+    var dEnt = W.dhikrEntry(day);
+    var dhikr = '<div class="card">' +
+      '<div class="field"><label>' + W.esc(W.t('dhikrTotalLabel')) + '</label>' +
+      '<input class="input" id="dhikrTotal" inputmode="numeric" type="number" min="0" step="1" value="' + (dEnt ? dEnt.qty : '') + '" placeholder="0" data-oninput="dhikrTotalInput">' +
+      '<div class="hint">' + W.esc(W.t('dhikrTotalHint')) + '</div></div>' +
+      '<div class="row" style="margin-top:10px;gap:8px;align-items:center">' +
+      '<span class="note info" style="flex:1" id="dhikrPreview">' + W.esc(W.t('dhikrComputed')) + ': ' + W.esc(W.fmtDur((dEnt ? dEnt.qty : 0) * W.dhikrSec())) + ' · ' + W.dhikrSec() + ' ' + W.t('seconds') + ' / ' + W.t('perRep') + '</span>' +
+      '<button class="btn primary" type="button" data-act="saveDhikrTotal">' + W.esc(W.t('save')) + '</button></div></div>';
 
     var quran = '<div class="card"><div class="row"><div class="grow"><div class="name" style="font-weight:650">' + W.esc(W.t('quran_full')) + '</div>' +
       '<div class="muted small">' + W.state.settings.quranSec / 60 + ' ' + W.t('minutesShort') + ' / ' + W.t('page') + '</div></div>' +
@@ -1629,7 +1692,43 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
     var p = W.NAFL_PRESETS.filter(function (x) { return x.key === data.key; })[0];
     W.openNafl(p);
   });
-  W.on('dhikrOpen', function (data) { W.openDhikr(W.int(data.i, 0)); });
+  W.on('dhikrTotalInput', function (data) {
+    var n = W.int(data.value, 0);
+    var el = W.q('#dhikrPreview');
+    if (el) el.innerHTML = W.esc(W.t('dhikrComputed')) + ': <b>' + W.esc(W.fmtDur(n * W.dhikrSec())) + '</b> · ' + W.dhikrSec() + ' ' + W.t('seconds') + ' / ' + W.t('perRep');
+  });
+
+  W.on('saveDhikrTotal', function () {
+    var day = W.nowDay();
+    var n = W.int(W.val('dhikrTotal'), -1);
+    if (!(n >= 0)) { W.toast(W.t('dhikrTotalEmpty')); return; }
+    var sec = Math.round(n * W.dhikrSec());
+    var e = W.dhikrEntry(day);
+    if (e) W.updateEntry(e.id, { qty: n, sec: sec, method: 'auto', label: W.t('dhikrTotalLabel') });
+    else if (n > 0) W.addEntry({ cat: 'dhikr', kind: 'total', qty: n, unit: 'rep', sec: sec, method: 'auto', label: W.t('dhikrTotalLabel'), start: W.nextStart(day), day: day });
+    W.toast(W.t('dhikrTotalSaved') + ' · ' + W.fmtDur(sec));
+    W.render();
+  });
+
+  W.on('adhkarToggle', function (data) {
+    var day = W.nowDay(), which = data.which;
+    var existing = W.adhkarEntry(day, which);
+    if (existing) {
+      W.removeEntry(existing.id);
+      W.toast(W.t('adhkarRemoved'));
+      W.render();
+      return;
+    }
+    var sec = which === 'morning' ? W.MORNING_SEC : W.EVENING_SEC;
+    W.addEntry({
+      cat: 'dhikr', kind: which, qty: 1, unit: 'set', sec: sec, method: 'auto',
+      label: which === 'morning' ? W.t('morningAdhkar') : W.t('eveningAdhkar'),
+      note: which === 'morning' ? W.t('morningHint') : W.t('eveningHint'),
+      start: W.nextStart(day), day: day
+    });
+    W.toast(W.t('adhkarSaved') + ' · ' + W.fmtDur(sec));
+    W.render();
+  });
   W.on('quranOpen', function () { W.openQuran(); });
   W.on('otherOpen', function () { W.openOther(); });
   W.on('openQuick', function () { W.openQuickAdd(); });
@@ -1666,7 +1765,7 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       title: W.t('quickAddTitle'), actions: false,
       body: '<div class="stack" style="display:grid;gap:8px">' +
         '<button class="btn primary block" type="button" data-act="fardAuto" data-kind="' + next + '">' + W.esc(W.t(next)) + ' · ' + (W.state.settings.pdef[next] || 0) + W.t('minutesShort') + '</button>' +
-        '<button class="btn block" type="button" data-act="quickDhikr">' + W.esc(W.t('subhan')) + ' · 100</button>' +
+        '<button class="btn block" type="button" data-act="quickDhikr">' + W.esc(W.t('dhikrTotalLabel')) + ' +100</button>' +
         '<button class="btn block" type="button" data-act="quickQuran">' + W.esc(W.t('quran_full')) + ' · 2</button>' +
         '<button class="btn block" type="button" data-act="naflOpen" data-key="qiyam">' + W.esc(W.t('qiyam')) + ' · 11</button>' +
         '<button class="btn block" type="button" data-act="otherOpen">' + W.esc(W.t('addOther')) + '</button>' +
@@ -1677,8 +1776,12 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
 
   W.on('quickDhikr', function () {
     W.closeSheet();
-    W.addEntry({ cat: 'dhikr', kind: 'dhikr', qty: 100, unit: 'rep', sec: 100 * W.dhikrSec(), method: 'auto', label: W.DHIKR_REF[0].ar, start: W.nextStart(), day: W.nowDay() });
-    W.toast(W.t('entryAdded'));
+    var day = W.nowDay(), e = W.dhikrEntry(day);
+    var n = (e ? e.qty : 0) + 100;
+    var sec = Math.round(n * W.dhikrSec());
+    if (e) W.updateEntry(e.id, { qty: n, sec: sec });
+    else W.addEntry({ cat: 'dhikr', kind: 'total', qty: n, unit: 'rep', sec: sec, method: 'auto', label: W.t('dhikrTotalLabel'), start: W.nextStart(day), day: day });
+    W.toast(W.t('entryAdded') + ' · ' + W.fmtDur(sec));
     W.render();
   });
   W.on('quickQuran', function () {
@@ -2216,10 +2319,11 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       '<div class="card" style="margin-top:12px"><div class="sec-head"><h2>' + W.esc(W.t('dhikrAvg')) + '</h2><span class="muted small">' + W.dhikrSec() + ' s</span></div>' +
       '<div class="inline">' + numField('sDhikr', W.t('dhikrAvg'), W.dhikrSec(), 0.1, 0.5, 60) +
       '<div class="field" style="justify-content:flex-end"><button class="btn sm" type="button" data-act="resetDhikrAvg">' + W.esc(W.t('dhikrResetAvg')) + '</button></div></div>' +
-      '<p class="hint" style="margin-top:8px">' + W.esc(W.t('dhikrAvgNote', { n: W.DHIKR_STATS.count, s: W.DHIKR_STATS.short, m: W.DHIKR_STATS.medium, l: W.DHIKR_STATS.long, t: W.DHIKR_STATS.sum, avg: W.DHIKR_AVG })) + '</p>' +
+      '<p class="hint" style="margin-top:8px">' + W.esc(W.t('dhikrWeighted')) + ': ' + W.DHIKR_STATS.count + ' × ' + W.DHIKR_STATS.reps + ' · ' + W.esc(W.lang === 'ar' ? 'المتوسط المرجّح' : 'weighted') + ' = ' + W.DHIKR_AVG + ' s · ' + W.esc(W.lang === 'ar' ? 'المتوسط البسيط' : 'plain mean') + ' = ' + W.DHIKR_STATS.plainMean + ' s</p>' +
+      '<p class="hint">' + W.esc(W.t('morningAdhkar')) + ': ' + W.fmtDur(W.MORNING_SEC) + ' · ' + W.esc(W.t('eveningAdhkar')) + ': ' + W.fmtDur(W.EVENING_SEC) + '</p>' +
       '<details style="margin-top:10px"><summary class="link-btn">' + W.esc(W.t('dhikrRefTitle')) + ' (' + W.DHIKR_STATS.count + ')</summary>' +
-      '<table class="compare-tbl" style="margin-top:8px"><thead><tr><th>' + W.esc(W.t('name')) + '</th><th class="num">' + W.esc(W.t('dhikrLetters')) + '</th><th class="num">' + W.esc(W.t('seconds')) + '</th></tr></thead><tbody>' +
-      W.DHIKR_REF.map(function (x) { return '<tr><td style="font-size:12px">' + W.esc(x.ar) + '</td><td class="num">' + x.letters + '</td><td class="num">' + x.sec + '</td></tr>'; }).join('') +
+      '<table class="compare-tbl" style="margin-top:8px"><thead><tr><th>' + W.esc(W.t('name')) + '</th><th class="num">' + W.esc(W.t('dhikrLetters')) + '</th><th class="num">' + W.esc(W.t('seconds')) + '</th><th class="num">' + W.esc(W.t('dhikrRepsCol')) + '</th></tr></thead><tbody>' +
+      W.DHIKR_REF.map(function (x) { return '<tr><td style="font-size:12px">' + W.esc(x.ar) + '</td><td class="num">' + x.letters + '</td><td class="num">' + x.sec + '</td><td class="num">' + x.reps + '</td></tr>'; }).join('') +
       '</tbody></table></details></div>' +
 
       '<div class="row" style="margin-top:14px"><button class="btn primary block" type="button" data-act="saveSettings">' + W.esc(W.t('save')) + '</button></div>' +
