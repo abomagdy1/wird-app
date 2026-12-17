@@ -1,0 +1,2465 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a110e">
+<meta name="description" content="وِرد — مدير وقت العبادة: حساب وتتبع وقت الصلاة والذكر والقرآن كنسبة من يومك.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="وِرد">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a110e'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23d8b76a' font-family='serif'%3Eو%3C/text%3E%3C/svg%3E">
+<title>وِرد | WIRD</title>
+<style>/* وِرد | WIRD — design system */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --r-sm: 10px; --r-md: 16px; --r-lg: 22px; --r-xl: 28px;
+  --sp: 16px;
+  --shadow: 0 10px 30px -18px rgba(0,0,0,.55);
+  --font: -apple-system, BlinkMacSystemFont, "SF Arabic", "Segoe UI", "Noto Sans Arabic", "Noto Kufi Arabic", Tahoma, system-ui, sans-serif;
+  --num: ui-monospace, "SF Mono", "Segoe UI Mono", monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a110e; --bg2: #0e1713; --card: #131f1a; --card2: #182822; --card3: #1e3129;
+  --line: #24382f; --line2: #2e473c;
+  --ink: #eef5f0; --ink2: #a6bcb0; --ink3: #6d8879;
+  --gold: #d8b76a; --gold2: #f0d79a; --gold-soft: rgba(216,183,106,.13);
+  --green: #35a97e; --green2: #5fc79c; --green-soft: rgba(53,169,126,.16);
+  --danger: #e8776f; --danger-soft: rgba(232,119,111,.14);
+  --warn: #e0b061; --warn-soft: rgba(224,176,97,.13);
+  --ring-track: #1e3129;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f3ea; --bg2: #fbf9f2; --card: #ffffff; --card2: #f6f1e4; --card3: #efe8d6;
+  --line: #e6dcc7; --line2: #d9ccb0;
+  --ink: #16211c; --ink2: #55665d; --ink3: #86948b;
+  --gold: #97772c; --gold2: #b8952f; --gold-soft: rgba(151,119,44,.12);
+  --green: #1d7a5b; --green2: #16674c; --green-soft: rgba(29,122,91,.11);
+  --danger: #c0504a; --danger-soft: rgba(192,80,74,.1);
+  --warn: #9a7420; --warn-soft: rgba(154,116,32,.12);
+  --ring-track: #eae2d0;
+  --shadow: 0 10px 30px -22px rgba(60,50,20,.5);
+}
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font); background: var(--bg); color: var(--ink);
+  line-height: 1.55; min-height: 100vh; -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+body[dir="rtl"] { text-align: right; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+a { color: var(--green2); }
+h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -.01em; }
+p { margin: 0; }
+::selection { background: var(--gold-soft); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+
+/* layout */
+.app { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.topbar {
+  position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+}
+.topbar-in { max-width: 760px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(150deg, var(--gold), var(--gold2)); color: #201a08;
+  font-weight: 800; font-size: 17px; flex: none; box-shadow: var(--shadow);
+}
+.brand-name { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.brand-sub { font-size: 12px; color: var(--ink3); }
+.top-actions { margin-inline-start: auto; display: flex; gap: 6px; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--card); border: 1px solid var(--line); color: var(--ink2); font-size: 16px;
+}
+.icon-btn:active { transform: scale(.96); }
+.icon-btn.on { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
+
+/* bottom nav */
+.tabbar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
+  background: color-mix(in srgb, var(--bg2) 94%, transparent);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tabbar-in { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+.tab {
+  display: grid; justify-items: center; gap: 3px; padding: 9px 2px 8px; color: var(--ink3);
+  font-size: 10.5px; font-weight: 600; min-height: 56px;
+}
+.tab .ti { font-size: 19px; line-height: 1; }
+.tab[aria-current="page"] { color: var(--gold); }
+.tab[aria-current="page"] .ti { transform: translateY(-1px); }
+
+/* cards */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 16px; box-shadow: var(--shadow);
+}
+.card + .card, .stack > * + * { margin-top: 12px; }
+.stack { display: block; }
+.sec { margin-top: 18px; }
+.sec-head { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; }
+.sec-head h2 { font-size: 15px; letter-spacing: -.01em; }
+.sec-head .muted { margin-inline-start: auto; }
+.muted { color: var(--ink3); font-size: 12.5px; }
+.small { font-size: 12.5px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row.wrap { flex-wrap: wrap; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.hr { height: 1px; background: var(--line); margin: 12px 0; border: 0; }
+
+/* hero / ring */
+.hero { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
+@media (max-width: 380px) { .hero { grid-template-columns: 116px 1fr; gap: 12px; } }
+.ring { position: relative; width: 132px; height: 132px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .val {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 1px;
+}
+.ring .pct { font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.ring .pct small { font-size: 12px; font-weight: 600; color: var(--ink2); }
+.ring .lbl { font-size: 10.5px; color: var(--ink3); }
+.hero-meta { display: grid; gap: 8px; }
+.hero-time { font-size: 20px; font-weight: 750; letter-spacing: -.02em; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+  background: var(--card2); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink2); font-weight: 600;
+}
+.chip.gold { background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 35%, transparent); color: var(--gold); }
+.chip.green { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 35%, transparent); color: var(--green2); }
+.chip.danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger); }
+.chip.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); color: var(--warn); }
+
+/* stat grid */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--card2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; }
+.stat .k { font-size: 11px; color: var(--ink3); font-weight: 600; }
+.stat .v { font-size: 15.5px; font-weight: 750; letter-spacing: -.02em; margin-top: 2px; }
+.stat .v span { font-size: 11px; font-weight: 600; color: var(--ink2); }
+
+/* progress */
+.bar { height: 8px; border-radius: 99px; background: var(--card3); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--green), var(--green2)); transition: width .35s ease; }
+.bar.gold > i { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+
+/* list rows */
+.list { display: grid; }
+.li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.li:first-child { border-top: 0; }
+.li .name { font-weight: 650; font-size: 14.5px; }
+.li .sub { font-size: 11.5px; color: var(--ink3); margin-top: 1px; }
+.li .end { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 99px; background: var(--line2); flex: none; }
+.dot.on { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 0 16px; border-radius: 14px; font-weight: 700; font-size: 14px;
+  background: var(--card2); color: var(--ink); border: 1px solid var(--line);
+}
+.btn:active { transform: scale(.985); }
+.btn.primary { background: linear-gradient(150deg, var(--gold), var(--gold2)); color: #221b06; border-color: transparent; }
+.btn.green { background: var(--green); color: #04140e; border-color: transparent; }
+.btn.ghost { background: transparent; }
+.btn.sm { min-height: 36px; padding: 0 12px; font-size: 12.5px; border-radius: 11px; }
+.btn.block { width: 100%; }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: var(--danger-soft); }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* segmented */
+.seg { display: flex; background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 3px; gap: 3px; }
+.seg button { flex: 1; min-height: 36px; border-radius: 11px; font-size: 13px; font-weight: 650; color: var(--ink2); padding: 0 8px; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--line) inset; }
+
+/* forms */
+.field { display: grid; gap: 6px; }
+.field > label { font-size: 12.5px; font-weight: 650; color: var(--ink2); }
+.input, select.input, textarea.input {
+  min-height: 46px; padding: 10px 12px; border-radius: 13px; background: var(--card2);
+  border: 1px solid var(--line); color: var(--ink); width: 100%; font-size: 15px;
+}
+textarea.input { min-height: 92px; resize: vertical; line-height: 1.5; }
+.input:focus { border-color: var(--gold); outline: none; }
+input[type="date"].input, input[type="time"].input { font-family: var(--font); }
+.hint { font-size: 11.5px; color: var(--ink3); }
+.inline { display: flex; gap: 8px; align-items: center; }
+.inline > * { min-width: 0; }
+
+/* prayers */
+.prayer {
+  display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r-md);
+  background: var(--card2); border: 1px solid var(--line);
+}
+.prayer.done { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
+.prayer .pname { font-weight: 700; font-size: 14.5px; }
+.prayer .pmeta { font-size: 11.5px; color: var(--ink3); }
+.prayer .picon {
+  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none;
+  background: var(--card3); font-size: 15px;
+}
+.prayer.done .picon { background: var(--green); color: #04140e; }
+
+/* chips picker */
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick {
+  padding: 8px 13px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line);
+  font-size: 13px; font-weight: 650; color: var(--ink2); min-height: 38px;
+}
+.pick[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+
+/* calendar */
+.cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cal-head .m { font-weight: 750; font-size: 15px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cal-dow { min-width: 0; overflow: hidden; text-align: center; font-size: 10.5px; color: var(--ink3); font-weight: 650; padding-bottom: 3px; }
+.cal-cell {
+  position: relative; min-width: 0; aspect-ratio: 1 / 1; border-radius: 12px; display: grid; place-items: center;
+  background: var(--card2); border: 1px solid transparent; font-size: 12.5px; font-weight: 650; color: var(--ink2);
+  padding: 0;
+}
+.cal-cell.empty { background: transparent; pointer-events: none; }
+.cal-cell[data-level="1"] { background: color-mix(in srgb, var(--green) 16%, var(--card2)); color: var(--ink); }
+.cal-cell[data-level="2"] { background: color-mix(in srgb, var(--green) 34%, var(--card2)); color: var(--ink); }
+.cal-cell[data-level="3"] { background: color-mix(in srgb, var(--green) 56%, var(--card2)); color: #04140e; }
+.cal-cell[data-level="4"] { background: var(--green); color: #04140e; }
+.cal-cell[data-today="1"] { box-shadow: inset 0 0 0 2px var(--gold); }
+.cal-cell[data-future="1"] { opacity: .34; }
+.cal-cell[data-sel="1"] { box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 2px var(--gold-soft); }
+.cal-cell .mk { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 99px; background: currentColor; opacity: .55; }
+.cal-cell[data-has="0"]::after {
+  content: ""; position: absolute; bottom: 6px; width: 4px; height: 4px; border-radius: 99px;
+  border: 1px solid var(--ink3); opacity: .7;
+}
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 11px; color: var(--ink3); }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-inline-end: 4px; vertical-align: -1px; }
+
+/* charts */
+.chart { width: 100%; height: 132px; display: block; overflow: visible; }
+.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart .b { fill: var(--green); rx: 3; }
+.chart .b.hi { fill: var(--gold); }
+.chart-lbl { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink3); margin-top: 4px; }
+.donut { display: grid; grid-template-columns: 108px 1fr; gap: 14px; align-items: center; }
+.donut svg { width: 108px; height: 108px; }
+.dl { display: grid; gap: 6px; }
+.dl .dr { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink2); }
+.dl .dr b { margin-inline-start: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* timeline */
+.tl { position: relative; padding-inline-start: 18px; }
+.tl::before { content: ""; position: absolute; inset-block: 6px; inset-inline-start: 5px; width: 1px; background: var(--line2); }
+.tl-item { position: relative; padding: 8px 0 10px; }
+.tl-item::before {
+  content: ""; position: absolute; inset-inline-start: -17px; top: 14px; width: 9px; height: 9px;
+  border-radius: 99px; background: var(--card); border: 2px solid var(--gold);
+}
+.tl-item .t { font-size: 11px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.tl-item .h { font-weight: 650; font-size: 14px; }
+.tl-item .m { font-size: 11.5px; color: var(--ink3); }
+
+/* sheet / modal */
+.sheet-wrap {
+  position: fixed; inset: 0; z-index: 60; display: grid; align-items: end; justify-items: center;
+  background: rgba(4,8,6,.55); backdrop-filter: blur(3px); padding: 0;
+}
+.sheet {
+  width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; background: var(--bg2);
+  border: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 8px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  animation: up .22s ease;
+}
+@keyframes up { from { transform: translateY(18px); opacity: .6; } to { transform: none; opacity: 1; } }
+.sheet-grab { width: 42px; height: 4px; border-radius: 99px; background: var(--line2); margin: 6px auto 12px; }
+.sheet h3 { font-size: 17px; margin-bottom: 4px; }
+.sheet .sheet-body { display: grid; gap: 12px; margin-top: 12px; }
+.sheet-actions { display: flex; gap: 8px; margin-top: 16px; }
+.sheet-actions .btn { flex: 1; }
+
+/* toast */
+.toasts { position: fixed; inset-inline: 0; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 70; display: grid; gap: 8px; justify-items: center; padding: 0 16px; pointer-events: none; }
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 12px; max-width: 480px; width: fit-content;
+  background: var(--card3); color: var(--ink); border: 1px solid var(--line2); border-radius: 14px;
+  padding: 10px 14px; font-size: 13px; box-shadow: 0 12px 30px -14px rgba(0,0,0,.6); animation: up .18s ease;
+}
+.toast button { color: var(--gold); font-weight: 750; font-size: 13px; padding: 4px 2px; }
+
+/* misc */
+.empty { text-align: center; padding: 26px 10px; color: var(--ink3); font-size: 13px; }
+.empty .big { font-size: 30px; margin-bottom: 6px; opacity: .5; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.kv:first-child { border-top: 0; }
+.kv b { font-variant-numeric: tabular-nums; }
+.kv .k { color: var(--ink2); }
+.pill { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+.pill.auto { background: var(--green-soft); color: var(--green2); }
+.pill.manual { background: var(--gold-soft); color: var(--gold); }
+.note { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); color: var(--warn); padding: 10px 12px; border-radius: 12px; font-size: 12.5px; }
+.note.info { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 26%, transparent); color: var(--green2); }
+.mono { font-variant-numeric: tabular-nums; }
+.link-btn { color: var(--gold); font-weight: 700; font-size: 13px; padding: 6px 0; }
+.search-box { display: flex; gap: 8px; }
+.compare-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compare-tbl th, .compare-tbl td { padding: 9px 6px; text-align: start; border-bottom: 1px solid var(--line); }
+.compare-tbl th { font-size: 11px; color: var(--ink3); font-weight: 650; }
+.compare-tbl td.num { text-align: end; font-variant-numeric: tabular-nums; }
+.up { color: var(--green2); font-weight: 700; }
+.down { color: var(--danger); font-weight: 700; }
+.flat { color: var(--ink3); font-weight: 700; }
+.footer-note { text-align: center; color: var(--ink3); font-size: 11px; padding: 22px 8px 8px; line-height: 1.7; }
+.fab {
+  position: fixed; inset-inline-end: max(18px, calc(50vw - 380px + 18px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 45;
+  width: 56px; height: 56px; border-radius: 20px; display: grid; place-items: center;
+  background: linear-gradient(150deg, var(--gold), var(--gold2)); color: #221b06; font-size: 24px; font-weight: 800;
+  box-shadow: 0 14px 30px -12px rgba(0,0,0,.65);
+}
+.hide { display: none !important; }
+
+/* print / PDF */
+@media print {
+  :root { --bg: #fff; --bg2: #fff; --card: #fff; --card2: #fff; --card3: #fff; --ink: #000; --ink2: #333; --ink3: #555; --line: #ccc; --line2: #999; --gold: #7a5c12; --green: #14543c; --green2: #14543c; --green-soft: #f0f0f0; --gold-soft: #f4f4f4; --shadow: none; }
+  body { padding: 0; background: #fff; color: #000; }
+  .topbar, .tabbar, .fab, .toasts, .no-print, .sheet-wrap { display: none !important; }
+  .app { max-width: none; padding: 0; }
+  .card { border: 1px solid #ddd; box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
+  .print-only { display: block !important; }
+  .sec { margin-top: 12px; }
+}
+.print-only { display: none; }
+@media (min-width: 720px) {
+  body { padding-bottom: 100px; }
+  .grid2 { gap: 12px; }
+  .hero { grid-template-columns: 160px 1fr; }
+  .ring { width: 160px; height: 160px; }
+}
+</style>
+</head>
+<body dir="rtl">
+<div id="root"></div>
+<noscript>يتطلب هذا التطبيق JavaScript / This app requires JavaScript.</noscript>
+<script>/* ==== core.js ==== */
+/* وِرد | WIRD — core: i18n, storage, dates, calculations */
+(function () {
+  'use strict';
+  var W = (window.WIRD = window.WIRD || {});
+
+  /* ------------------------------------------------------------------ i18n */
+  var D = {
+    ar: {
+      app: 'وِرد', appSub: 'مدير وقت العبادة',
+      tab_today: 'اليوم', tab_record: 'العبادات', tab_calendar: 'التقويم', tab_compare: 'المقارنات', tab_more: 'المزيد',
+      today: 'اليوم', yesterday: 'أمس', tomorrow: 'غداً', day: 'يوم', week: 'أسبوع', month: 'شهر', year: 'سنة',
+      fard: 'الفرض', nafl: 'النافلة', dhikr: 'الذكر', quran: 'القرآن', other: 'أخرى',
+      fard_full: 'الصلوات المفروضة', nafl_full: 'النوافل والركعات', dhikr_full: 'الذكر والتسبيح', quran_full: 'تلاوة القرآن', other_full: 'أنشطة إضافية',
+      fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء',
+      qiyam: 'قيام الليل', witr: 'الوتر', sunnah: 'سنن رواتب', rakah: 'ركعات', rakahs: 'ركعة',
+      subhan: 'سبحان الله', hamd: 'الحمد لله', akbar: 'الله أكبر', tahlil: 'لا إله إلا الله', istighfar: 'أستغفر الله', salawat: 'الصلاة على النبي ﷺ', customDhikr: 'ذكر مخصص',
+      rep: 'مرة', reps: 'مرة', page: 'صفحة', pages: 'صفحة',
+      worshipTime: 'وقت العبادة', ofDay: 'من اليوم', percentOfDay: 'نسبة من اليوم',
+      totalTime: 'إجمالي وقت العبادة', estimated: 'تقديري', manual: 'يدوي', method: 'طريقة الحساب',
+      estimatedTotal: 'المحتسب بالتقدير', manualTotal: 'المسجَّل يدوياً',
+      dailyGoal: 'هدف اليوم', goalLeft: 'باقي للهدف', goalReached: 'تحقق هدف اليوم', goalNotReached: 'لم يتحقق بعد',
+      vsYesterday: 'مقارنة بأمس', moreThan: 'أكثر من أمس', lessThan: 'أقل من أمس', sameAs: 'مثل أمس',
+      breakdown: 'التفصيل', activityLog: 'سجل الأنشطة', timeline: 'الخط الزمني',
+      record: 'تسجيل', recordNow: 'سجّل الآن', add: 'إضافة', save: 'حفظ', cancel: 'إلغاء', delete: 'حذف', edit: 'تعديل', undo: 'تراجع', close: 'إغلاق', confirm: 'تأكيد', done: 'تمّ', back: 'رجوع', next: 'التالي', search: 'بحث', clear: 'مسح',
+      markDone: 'تمّ', addManual: 'بمدة يدوية', recorded: 'مُسجَّل', notRecorded: 'لم يُسجَّل',
+      autoCalc: 'حساب تلقائي', manualCalc: 'مدة يدوية', autoHint: 'يُحسب من المتوسطات المحددة', manualHint: 'أدخل المدة الفعلية',
+      hoursShort: 'س', minutesShort: 'د', secondsShort: 'ث',
+      hours: 'ساعات', minutes: 'دقائق', seconds: 'ثواني',
+      quickAdd: 'إضافة سريعة', quickAddTitle: 'إضافة سريعة',
+      qtyRakahs: 'عدد الركعات', qtyReps: 'عدد المرات', qtyPages: 'عدد الصفحات', qtyMinutes: 'المدة (دقائق)',
+      duration: 'المدة', time: 'الوقت', date: 'التاريخ', note: 'ملاحظة', notes: 'ملاحظات', name: 'الاسم', category: 'الفئة',
+      optional: 'اختياري', startPage: 'من صفحة', endPage: 'إلى صفحة', surah: 'السورة', juz: 'الجزء',
+      addDhikr: 'إضافة ذكر', addQuran: 'إضافة تلاوة', addNafl: 'إضافة نافلة', addOther: 'إضافة نشاط',
+      prayerAdded: 'تم تسجيل الصلاة', entryAdded: 'تمت الإضافة', entryDeleted: 'تم الحذف', entryUpdated: 'تم التعديل', undone: 'تم التراجع',
+      alreadyRecorded: 'هذه الصلاة مسجّلة بالفعل لهذا اليوم',
+      overlapWarn: 'يوجد تداخل زمني بين أنشطتك؛ لا يُحتسب الوقت المتداخل مرتين',
+      calendar: 'التقويم', selectDay: 'اختر يوماً', noRecords: 'لا توجد سجلات', hasRecords: 'يوجد سجلات', futureDate: 'تاريخ قادم', incompleteDay: 'يوم جارٍ',
+      legend_none: 'بلا سجلات', legend_low: 'منخفض', legend_med: 'متوسط', legend_high: 'مرتفع', legend_today: 'اليوم',
+      dailyReport: 'تقرير اليوم', pctOutOfDay: 'النسبة من 24 ساعة', fardBreakdown: 'تفصيل الفرائض', naflBreakdown: 'تفصيل النوافل',
+      totalRakahs: 'إجمالي الركعات', dhikrReps: 'عدد الأذكار', quranPages: 'صفحات القرآن', otherActs: 'أنشطة إضافية',
+      goalAchieved: 'تحقيق الهدف', vsAverage: 'مقارنة بالمتوسط', avgLast7: 'متوسط آخر 7 أيام',
+      compare: 'المقارنات', dayVsDay: 'يوم مقابل يوم', weekVsWeek: 'أسبوع مقابل أسبوع', monthVsMonth: 'شهر مقابل شهر',
+      first: 'الأول', second: 'الثاني', diff: 'الفرق', change: 'التغير', metric: 'المؤشر',
+      totalDuration: 'إجمالي وقت العبادة', pct: 'النسبة من اليوم', prayerTime: 'وقت الفرائض', naflTime: 'وقت النواقل',
+      dhikrTime: 'وقت الذكر', quranTime: 'وقت القرآن', rakahCount: 'عدد الركعات', repCount: 'عدد الأذكار', pageCount: 'صفحات القرآن',
+      goalCompletion: 'تحقيق الهدف', goalDays: 'أيام تحقق الهدف', noFuture: 'لا يمكن اختيار تاريخ قادم',
+      more: 'المزيد', analytics: 'التحليلات', reports: 'التقارير', settings: 'الإعدادات', backup: 'النسخ الاحتياطي', about: 'عن التطبيق', recommendations: 'التوصيات', history: 'السجل', searchHistory: 'بحث في السجل',
+      last14: 'آخر 14 يوماً', categorySplit: 'توزيع الوقت', streak: 'أيام متتالية بالهدف', bestDay: 'أفضل يوم', avgDaily: 'المتوسط اليومي', activeDays: 'أيام فيها سجلات',
+      rangeDay: 'يوم', rangeWeek: 'أسبوع', rangeMonth: 'شهر', rangeCustom: 'مدة مخصصة', from: 'من', to: 'إلى', generate: 'إنشاء التقرير', printPdf: 'طباعة / حفظ PDF',
+      reportTitle: 'تقرير العبادة', reportPeriod: 'الفترة', generatedOn: 'تاريخ الإنشاء', summary: 'الملخص', dailyDetail: 'التفصيل اليومي',
+      settingsTitle: 'الإعدادات', language: 'اللغة', theme: 'المظهر', themeAuto: 'تلقائي', themeDark: 'داكن', themeLight: 'فاتح',
+      goalMinutes: 'هدف العبادة اليومي (دقيقة)', prayerDefaults: 'المتوسطات التقديرية للفرائض (دقيقة)', rakahDuration: 'مدة الركعة (ثانية)',
+      dhikrDefaults: 'متوسط الذكر (ثانية للمرة)', quranPageAvg: 'متوسط صفحة القرآن (دقيقة)', timezone: 'التوقيت', weekStart: 'بداية الأسبوع',
+      backupTitle: 'النسخ الاحتياطي والاستعادة', exportData: 'تصدير نسخة احتياطية', importData: 'استيراد نسخة', copy: 'نسخ', copied: 'تم النسخ',
+      exportHint: 'تُنزَّل نسخة JSON بكل سجلاتك. احفظها في مكان آمن.', importHint: 'الصق نسخة JSON أو اختر ملفاً. الاستيراد يستبدل البيانات الحالية.',
+      importReplace: 'استبدال البيانات الحالية', importDone: 'تم الاستيراد', importFail: 'ملف غير صالح', pasteHere: 'الصق النسخة هنا',
+      dangerZone: 'منطقة الخطر', deleteAll: 'حذف كل البيانات', deleteAllHint: 'لا يمكن التراجع. صدّر نسخة أولاً.', deletedAll: 'تم حذف كل البيانات',
+      aboutText: 'وِرد تطبيق شخصي لحساب وقت العبادة وتتبعه. كل بياناتك محفوظة على جهازك فقط، ويعمل التطبيق بدون إنترنت.',
+      aboutCalc: 'طريقة الحساب: مجموع دقائق العبادة غير المتداخلة ÷ 1440 دقيقة × 100. الأرقام تقديرية لتتبع الوقت، ولا تقيس الإخلاص ولا القبول عند الله.',
+      savedLocally: 'محفوظ على جهازك', storageWarn: 'تعذّر حفظ البيانات على هذا الجهاز. افتح الملف في متصفح Chrome ثم أضفه للشاشة الرئيسية، وصدّر نسخة احتياطية.', storageOk: 'الحفظ يعمل',
+      noData: 'لا توجد بيانات بعد', noDataHint: 'سجّل أول عبادة النهارده وهتشوف الأرقام بتتحرك.',
+      firstRun: 'أهلاً بك في وِرد', firstRunSub: 'اضبط إعداداتك الأولية. تقدر تغيّرها في أي وقت من الإعدادات.', start: 'ابدأ',
+      dayNote: 'ملاحظة اليوم', saveNote: 'حفظ الملاحظة', noteSaved: 'تم حفظ الملاحظة',
+      confirmDelete: 'تأكيد الحذف', confirmDeleteBody: 'هل تريد حذف هذا السجل؟', yesDelete: 'نعم، احذف',
+      editEntry: 'تعديل السجل', entry: 'سجل', entries: 'سجلات',
+      close_to_now: 'الآن', at: 'الساعة',
+      total: 'الإجمالي', counted: 'المحتسب', recordedTotal: 'المسجّل',
+      noResults: 'لا نتائج', results: 'نتائج',
+      mins: 'د', hours: 'س', days: 'يوم',
+      weekRange: 'الأسبوع', monthRange: 'الشهر',
+      goalOf: 'الهدف', of: 'من',
+      suggestions: 'اقتراحات', rec_none: 'سجّل بضعة أيام وسيبدأ وِرد في اقتراح ملاحظات مفيدة.',
+      rec_quran_fajr: 'غالباً تسجّل القرآن بعد الفجر. حافظ على هذا الوقت فهو أنسب وقت للتركيز.',
+      rec_quran_evening: 'متوسط تلاوتك في المساء قليل. جرّب إضافة 10 دقائق قرآن بعد المغرب.',
+      rec_dhikr_up: 'متوسط وقت الذكر زاد هذا الأسبوع بنسبة {p}% عن الأسبوع الماضي. استمر.',
+      rec_week_up: 'وقت العبادة هذا الأسبوع أفضل من الأسبوع الماضي بنسبة {p}%.',
+      rec_week_down: 'وقت العبادة هذا الأسبوع أقل من الأسبوع الماضي بنسبة {p}%. أسبوع جديد فرصة للبدء من جديد.',
+      rec_goal: 'متوسطك اليومي {a} دقيقة وهدفك {g}. جرّب هدفاً أقرب لمتوسطك حتى يبقى قابلاً للتحقيق.',
+      rec_streak: 'أنت محقق هدفك {n} أيام متتالية. حافظ على السلسلة.',
+      rec_nafl: 'لم تسجّل نوافل هذا الأسبوع. ركعتان قبل الفرض وقت قليل وأثر كبير.',
+      dhikrAvg: 'متوسط الذكر الموحّد (ثانية للمرة)', dhikrAvgNote: 'محسوب من {n} صيغة مرجعية ({s} قصيرة، {m} متوسطة، {l} طويلة): مجموع الأزمنة {t} ث ÷ {n} = {avg} ث',
+      dhikrRefTitle: 'القائمة المرجعية', dhikrLetters: 'حرف', dhikrResetAvg: 'استعادة المتوسط المحسوب', pickDhikr: 'اختر الذكر', moreDhikr: 'المزيد من الأذكار', perRep: 'لكل مرة',
+      dhikrUnifiedHint: 'كل الأذكار تُحسب بمتوسط واحد موحّد',
+      goalMinLabel: 'دقيقة',
+      lastNDays: 'آخر {n} يوماً'
+    },
+    en: {
+      app: 'WIRD', appSub: 'Worship time manager',
+      tab_today: 'Today', tab_record: 'Record', tab_calendar: 'Calendar', tab_compare: 'Compare', tab_more: 'More',
+      today: 'Today', yesterday: 'Yesterday', tomorrow: 'Tomorrow', day: 'Day', week: 'Week', month: 'Month', year: 'Year',
+      fard: 'Obligatory', nafl: 'Voluntary', dhikr: 'Dhikr', quran: 'Quran', other: 'Other',
+      fard_full: 'Obligatory prayers', nafl_full: 'Voluntary prayers', dhikr_full: 'Dhikr & tasbih', quran_full: 'Quran reading', other_full: 'Additional activities',
+      fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha',
+      qiyam: 'Night prayer', witr: 'Witr', sunnah: 'Sunnah rawatib', rakah: 'Rak\'ahs', rakahs: 'rak\'ahs',
+      subhan: 'SubhanAllah', hamd: 'Alhamdulillah', akbar: 'Allahu Akbar', tahlil: 'La ilaha illa Allah', istighfar: 'Astaghfirullah', salawat: 'Salawat', customDhikr: 'Custom dhikr',
+      rep: 'time', reps: 'times', page: 'page', pages: 'pages',
+      worshipTime: 'Worship time', ofDay: 'of the day', percentOfDay: 'of your day',
+      totalTime: 'Total worship time', estimated: 'Estimated', manual: 'Manual', method: 'Method',
+      estimatedTotal: 'Estimated total', manualTotal: 'Manually recorded',
+      dailyGoal: 'Daily goal', goalLeft: 'Left to goal', goalReached: 'Goal reached', goalNotReached: 'Not reached yet',
+      vsYesterday: 'vs yesterday', moreThan: 'more than yesterday', lessThan: 'less than yesterday', sameAs: 'same as yesterday',
+      breakdown: 'Breakdown', activityLog: 'Activity log', timeline: 'Timeline',
+      record: 'Record', recordNow: 'Record now', add: 'Add', save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', undo: 'Undo', close: 'Close', confirm: 'Confirm', done: 'Done', back: 'Back', next: 'Next', search: 'Search', clear: 'Clear',
+      markDone: 'Done', addManual: 'Enter duration', recorded: 'Recorded', notRecorded: 'Not recorded',
+      autoCalc: 'Automatic', manualCalc: 'Manual duration', autoHint: 'Uses the default averages', manualHint: 'Enter the actual duration',
+      hoursShort: 'h', minutesShort: 'm', secondsShort: 's',
+      hours: 'hours', minutes: 'minutes', seconds: 'seconds',
+      quickAdd: 'Quick add', quickAddTitle: 'Quick add',
+      qtyRakahs: 'Rak\'ahs', qtyReps: 'Repetitions', qtyPages: 'Pages', qtyMinutes: 'Minutes',
+      duration: 'Duration', time: 'Time', date: 'Date', note: 'Note', notes: 'Notes', name: 'Name', category: 'Category',
+      optional: 'optional', startPage: 'From page', endPage: 'To page', surah: 'Surah', juz: 'Juz',
+      addDhikr: 'Add dhikr', addQuran: 'Add reading', addNafl: 'Add voluntary prayer', addOther: 'Add activity',
+      prayerAdded: 'Prayer recorded', entryAdded: 'Added', entryDeleted: 'Deleted', entryUpdated: 'Updated', undone: 'Undone',
+      alreadyRecorded: 'This prayer is already recorded for this day',
+      overlapWarn: 'Some activities overlap; overlapping time is not counted twice',
+      calendar: 'Calendar', selectDay: 'Select a day', noRecords: 'No records', hasRecords: 'Has records', futureDate: 'Future date', incompleteDay: 'In progress',
+      legend_none: 'No records', legend_low: 'Low', legend_med: 'Medium', legend_high: 'High', legend_today: 'Today',
+      dailyReport: 'Daily report', pctOutOfDay: 'Share of 24 hours', fardBreakdown: 'Obligatory prayers', naflBreakdown: 'Voluntary prayers',
+      totalRakahs: 'Total rak\'ahs', dhikrReps: 'Dhikr repetitions', quranPages: 'Quran pages', otherActs: 'Additional activities',
+      goalAchieved: 'Goal', vsAverage: 'vs average', avgLast7: 'Average of last 7 days',
+      compare: 'Compare', dayVsDay: 'Day vs day', weekVsWeek: 'Week vs week', monthVsMonth: 'Month vs month',
+      first: 'A', second: 'B', diff: 'Difference', change: 'Change', metric: 'Metric',
+      totalDuration: 'Total worship time', pct: 'Share of day', prayerTime: 'Obligatory time', naflTime: 'Voluntary time',
+      dhikrTime: 'Dhikr time', quranTime: 'Quran time', rakahCount: 'Rak\'ahs', repCount: 'Repetitions', pageCount: 'Quran pages',
+      goalCompletion: 'Goal reached', goalDays: 'Days meeting goal', noFuture: 'Future dates are not compared',
+      more: 'More', analytics: 'Analytics', reports: 'Reports', settings: 'Settings', backup: 'Backup', about: 'About', recommendations: 'Recommendations', history: 'History', searchHistory: 'Search history',
+      last14: 'Last 14 days', categorySplit: 'Time split', streak: 'Goal streak', bestDay: 'Best day', avgDaily: 'Daily average', activeDays: 'Days with records',
+      rangeDay: 'Day', rangeWeek: 'Week', rangeMonth: 'Month', rangeCustom: 'Custom range', from: 'From', to: 'To', generate: 'Generate report', printPdf: 'Print / save PDF',
+      reportTitle: 'Worship report', reportPeriod: 'Period', generatedOn: 'Generated', summary: 'Summary', dailyDetail: 'Daily detail',
+      settingsTitle: 'Settings', language: 'Language', theme: 'Theme', themeAuto: 'Auto', themeDark: 'Dark', themeLight: 'Light',
+      goalMinutes: 'Daily worship goal (minutes)', prayerDefaults: 'Prayer default averages (minutes)', rakahDuration: 'Seconds per rak\'ah',
+      dhikrDefaults: 'Dhikr seconds per repetition', quranPageAvg: 'Minutes per Quran page', timezone: 'Time zone', weekStart: 'Week starts',
+      backupTitle: 'Backup & restore', exportData: 'Export backup', importData: 'Import backup', copy: 'Copy', copied: 'Copied',
+      exportHint: 'A JSON file with all your records is downloaded. Keep it safe.', importHint: 'Paste a JSON backup or choose a file. Importing replaces current data.',
+      importReplace: 'Replace current data', importDone: 'Imported', importFail: 'Invalid backup file', pasteHere: 'Paste the backup here',
+      dangerZone: 'Danger zone', deleteAll: 'Delete all data', deleteAllHint: 'This cannot be undone. Export a backup first.', deletedAll: 'All data deleted',
+      aboutText: 'WIRD is a personal app for measuring and tracking worship time. Your data stays on this device and the app works offline.',
+      aboutCalc: 'Method: total non-overlapping worship minutes ÷ 1440 × 100. These numbers track time only; they never measure sincerity or acceptance with Allah.',
+      savedLocally: 'Saved on your device', storageWarn: 'This browser blocked local saving. Open the file in Chrome, add it to your home screen, and export a backup.', storageOk: 'Saving works',
+      noData: 'No data yet', noDataHint: 'Record your first activity and the numbers start moving.',
+      firstRun: 'Welcome to WIRD', firstRunSub: 'Set your basics. You can change everything later in settings.', start: 'Start',
+      dayNote: 'Note for this day', saveNote: 'Save note', noteSaved: 'Note saved',
+      confirmDelete: 'Delete record', confirmDeleteBody: 'Delete this record?', yesDelete: 'Yes, delete',
+      editEntry: 'Edit record', entry: 'record', entries: 'records',
+      close_to_now: 'now', at: 'at',
+      total: 'Total', counted: 'Counted', recordedTotal: 'Recorded',
+      noResults: 'No results', results: 'results',
+      mins: 'm', hours: 'h', days: 'days',
+      weekRange: 'Week', monthRange: 'Month',
+      goalOf: 'Goal', of: 'of',
+      suggestions: 'Suggestions', rec_none: 'Record a few days and WIRD will start suggesting useful notes.',
+      rec_quran_fajr: 'You usually record Quran after Fajr. Keep that slot, it is your most focused time.',
+      rec_quran_evening: 'Your evening reading is light. Try adding 10 minutes of Quran after Maghrib.',
+      rec_dhikr_up: 'Your dhikr time is up {p}% this week over last week. Keep going.',
+      rec_week_up: 'This week\'s worship time is {p}% better than last week.',
+      rec_week_down: 'This week is {p}% below last week. A new week is a fresh start.',
+      rec_goal: 'Your daily average is {a} minutes and your goal is {g}. Try a goal closer to your average so it stays reachable.',
+      rec_streak: 'You have met your goal {n} days in a row. Keep the streak.',
+      rec_nafl: 'No voluntary prayers recorded this week. Two rak\'ahs before a prayer take a minute.',
+      dhikrAvg: 'Unified dhikr average (seconds per repetition)', dhikrAvgNote: 'Computed from {n} reference formulas ({s} short, {m} medium, {l} long): total {t}s ÷ {n} = {avg}s',
+      dhikrRefTitle: 'Reference list', dhikrLetters: 'letters', dhikrResetAvg: 'Reset to computed average', pickDhikr: 'Choose the dhikr', moreDhikr: 'More adhkar', perRep: 'per repetition',
+      dhikrUnifiedHint: 'Every dhikr uses one unified average',
+      goalMinLabel: 'min',
+      lastNDays: 'Last {n} days'
+    }
+  };
+
+  W.lang = 'ar';
+  W.t = function (k, vars) {
+    var s = (D[W.lang] && D[W.lang][k]) || (D.ar[k] || k);
+    if (vars) Object.keys(vars).forEach(function (v) { s = s.replace('{' + v + '}', vars[v]); });
+    return s;
+  };
+  W.dict = D;
+
+  /* --------------------------------------------------------------- numbers */
+  W.pad = function (n) { return String(n).padStart(2, '0'); };
+  W.fmtDur = function (sec, opts) {
+    sec = Math.max(0, Math.round(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    var HS = W.t('hoursShort'), MS = W.t('minutesShort'), SS = W.t('secondsShort');
+    var parts = [];
+    if (h) parts.push(h + ' ' + HS);
+    if (m || (h && !s)) parts.push(m + ' ' + MS);
+    if (s) parts.push(s + ' ' + SS);
+    if (!parts.length) parts.push('0 ' + MS);
+    return parts.join(' ');
+  };
+  W.fmtMin = function (sec) { return Math.round(sec / 60) + ' ' + W.t('minutesShort'); };
+  W.fmtPct = function (v) { return (Math.round(v * 10) / 10).toFixed(1) + '%'; };
+  W.fmtNum = function (n) { return new Intl.NumberFormat('en-US').format(n); };
+  W.fmtClock = function (min) { min = ((Math.round(min) % 1440) + 1440) % 1440; return W.pad(Math.floor(min / 60)) + ':' + W.pad(min % 60); };
+
+  /* ----------------------------------------------------------------- dates */
+  W.tz = function () {
+    var s = W.state && W.state.settings;
+    return (s && s.tz) || 'Africa/Cairo';
+  };
+  function tzParts(ms, tz) {
+    try {
+      var f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+      var o = {};
+      f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; });
+      var hh = parseInt(o.hour, 10) % 24;
+      return { day: o.year + '-' + o.month + '-' + o.day, min: hh * 60 + parseInt(o.minute, 10) };
+    } catch (e) {
+      var d = new Date(ms);
+      return { day: d.getFullYear() + '-' + W.pad(d.getMonth() + 1) + '-' + W.pad(d.getDate()), min: d.getHours() * 60 + d.getMinutes() };
+    }
+  }
+  W.tzParts = tzParts;
+  W.nowDay = function () { return tzParts(Date.now(), W.tz()).day; };
+  W.nowMin = function () { return tzParts(Date.now(), W.tz()).min; };
+  W.dayToDate = function (key) { var p = key.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)); };
+  W.dateToDay = function (d) { return d.getUTCFullYear() + '-' + W.pad(d.getUTCMonth() + 1) + '-' + W.pad(d.getUTCDate()); };
+  W.addDays = function (key, n) { var d = W.dayToDate(key); d.setUTCDate(d.getUTCDate() + n); return W.dateToDay(d); };
+  W.dow = function (key) { return W.dayToDate(key).getUTCDay(); };
+  W.dayDiff = function (a, b) { return Math.round((W.dayToDate(a) - W.dayToDate(b)) / 86400000); };
+  W.monthOf = function (key) { return key.slice(0, 7); };
+  W.addMonths = function (mk, n) {
+    var y = +mk.slice(0, 4), m = +mk.slice(5, 7) - 1 + n;
+    var d = new Date(Date.UTC(y, m, 1, 12));
+    return d.getUTCFullYear() + '-' + W.pad(d.getUTCMonth() + 1);
+  };
+  W.daysInMonth = function (mk) { return new Date(Date.UTC(+mk.slice(0, 4), +mk.slice(5, 7), 0, 12)).getUTCDate(); };
+  W.weekStartOf = function (key) {
+    var ws = (W.state.settings.weekStart == null ? 6 : W.state.settings.weekStart);
+    var d = W.dow(key), back = (d - ws + 7) % 7;
+    return W.addDays(key, -back);
+  };
+  W.weekRange = function (key) { var s = W.weekStartOf(key); return [s, W.addDays(s, 6)]; };
+  W.monthRange = function (mk) { return [mk + '-01', mk + '-' + W.pad(W.daysInMonth(mk))]; };
+  W.fmtDay = function (key, opts) {
+    var d = W.dayToDate(key);
+    var loc = W.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+    try {
+      return new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }, opts || {})).format(d);
+    } catch (e) { return key; }
+  };
+  W.fmtDayShort = function (key) {
+    var d = W.dayToDate(key), loc = W.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+    try { return new Intl.DateTimeFormat(loc, { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(d); } catch (e) { return key.slice(5); }
+  };
+  W.fmtMonth = function (mk) {
+    var d = W.dayToDate(mk + '-01'), loc = W.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+    try { return new Intl.DateTimeFormat(loc, { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(d); } catch (e) { return mk; }
+  };
+  W.fmtWeekday = function (i) {
+    var base = W.dayToDate('2024-01-07'); // Sunday
+    var d = new Date(base.getTime() + i * 86400000);
+    try { return new Intl.DateTimeFormat(W.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { timeZone: 'UTC', weekday: 'short' }).format(d); } catch (e) { return ''; }
+  };
+
+  /* ----------------------------------------------------------------- state */
+  var LS = 'wird.state.v1';
+  W.defaultSettings = function () {
+    return {
+      lang: 'ar', theme: 'auto', goal: 60, tz: 'Africa/Cairo', weekStart: 6,
+      pdef: { fajr: 7, dhuhr: 8, asr: 8, maghrib: 6, isha: 10 },
+      rakahSec: 120,
+      dhikrSec: null,
+      quranSec: 120,
+      odef: { dua: 5, tafsir: 15, listening: 10, learning: 10 }
+    };
+  };
+  W.defaultState = function () {
+    return { v: 1, settings: W.defaultSettings(), entries: [], dayNotes: {}, onboarded: false, createdAt: Date.now() };
+  };
+  W.storageOk = true;
+  W.load = function () {
+    var raw = null;
+    try { raw = localStorage.getItem(LS); } catch (e) { W.storageOk = false; }
+    if (!raw) return W.defaultState();
+    try {
+      var s = JSON.parse(raw);
+      s.settings = Object.assign(W.defaultSettings(), s.settings || {});
+      s.settings.pdef = Object.assign(W.defaultSettings().pdef, s.settings.pdef || {});
+      s.settings.odef = Object.assign(W.defaultSettings().odef, s.settings.odef || {});
+      s.entries = Array.isArray(s.entries) ? s.entries : [];
+      s.dayNotes = s.dayNotes || {};
+      return s;
+    } catch (e) { return W.defaultState(); }
+  };
+  W.save = function () {
+    try { localStorage.setItem(LS, JSON.stringify(W.state)); W.storageOk = true; }
+    catch (e) { W.storageOk = false; }
+    return W.storageOk;
+  };
+  W.reset = function () { W.state = W.defaultState(); W.save(); };
+
+  W.state = W.load();
+  W.lang = W.state.settings.lang || 'ar';
+
+  /* ---------------------------------------------------------------- entries */
+  W.uid = function () { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+  W.FARD = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+  W.nextStart = function (day) {
+    day = day || W.nowDay();
+    var now = day === W.nowDay() ? W.nowMin() : 0;
+    var end = 0;
+    W.entriesOf(day).forEach(function (x) { end = Math.max(end, x.start + Math.ceil(x.sec / 60)); });
+    return Math.min(1439, Math.max(now, end));
+  };
+  W.addEntry = function (e) {
+    var entry = Object.assign({ id: W.uid(), day: W.nowDay(), start: W.nextStart(e && e.day), sec: 0, method: 'auto', cat: 'other', kind: 'other', qty: null, unit: null, label: '', note: '', created: Date.now() }, e);
+    W.state.entries.push(entry);
+    W.save();
+    return entry;
+  };
+  W.updateEntry = function (id, patch) {
+    var e = W.state.entries.find(function (x) { return x.id === id; });
+    if (!e) return null;
+    Object.assign(e, patch);
+    W.save();
+    return e;
+  };
+  W.removeEntry = function (id) {
+    var i = W.state.entries.findIndex(function (x) { return x.id === id; });
+    if (i < 0) return null;
+    var e = W.state.entries[i];
+    W.state.entries.splice(i, 1);
+    W.save();
+    return e;
+  };
+  W.restoreEntry = function (e) { W.state.entries.push(e); W.save(); };
+
+  W.entriesOf = function (day) {
+    return W.state.entries.filter(function (e) { return e.day === day; }).sort(function (a, b) { return a.start - b.start || a.created - b.created; });
+  };
+  W.fardEntry = function (day, kind) {
+    return W.state.entries.find(function (e) { return e.day === day && e.cat === 'fard' && e.kind === kind; }) || null;
+  };
+
+  W.catLabel = function (cat) { return W.t(cat); };
+  W.entryName = function (e) {
+    if (e.cat === 'fard') return W.t(e.kind);
+    if (e.cat === 'nafl') return e.label || W.t(e.kind === 'rakah' ? 'nafl' : e.kind);
+    if (e.cat === 'dhikr') return e.label || W.t('dhikr');
+    if (e.cat === 'quran') return W.t('quran_full');
+    return e.label || W.t('other');
+  };
+  W.entryQty = function (e) {
+    if (!e.qty) return '';
+    if (e.unit === 'rakah') return W.fmtNum(e.qty) + ' ' + W.t('rakahs');
+    if (e.unit === 'rep') return W.fmtNum(e.qty) + ' ' + W.t('reps');
+    if (e.unit === 'page') return W.fmtNum(e.qty) + ' ' + W.t('pages');
+    return '';
+  };
+
+  /* ------------------------------------------------------------ day metrics */
+  function unionSec(list) {
+    if (!list.length) return { sec: 0, overlaps: false };
+    var iv = list.map(function (e) { return [e.start * 60, e.start * 60 + Math.max(1, e.sec)]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var total = 0, cs = iv[0][0], ce = iv[0][1], overlaps = false;
+    for (var i = 1; i < iv.length; i++) {
+      if (iv[i][0] < ce) { overlaps = true; ce = Math.max(ce, iv[i][1]); }
+      else { total += ce - cs; cs = iv[i][0]; ce = iv[i][1]; }
+    }
+    total += ce - cs;
+    return { sec: total, overlaps: overlaps };
+  }
+  W.dayStats = function (day) {
+    var list = W.entriesOf(day);
+    var st = { day: day, list: list, count: list.length, sumSec: 0, sec: 0, pct: 0, byCat: { fard: 0, nafl: 0, dhikr: 0, quran: 0, other: 0 }, est: 0, man: 0, rakah: 0, reps: 0, pages: 0, overlaps: false, goalSec: (W.state.settings.goal || 0) * 60 };
+    list.forEach(function (e) {
+      st.sumSec += e.sec;
+      if (e.cat === 'fard') st.byCat.fard += e.sec;
+      else if (e.cat === 'nafl') st.byCat.nafl += e.sec;
+      else if (e.cat === 'dhikr') st.byCat.dhikr += e.sec;
+      else if (e.cat === 'quran') st.byCat.quran += e.sec;
+      else st.byCat.other += e.sec;
+      if (e.method === 'auto') st.est += e.sec; else st.man += e.sec;
+      if (e.unit === 'rakah') st.rakah += e.qty || 0;
+      if (e.unit === 'rep') st.reps += e.qty || 0;
+      if (e.unit === 'page') st.pages += e.qty || 0;
+    });
+    var u = unionSec(list);
+    st.sec = u.sec; st.overlaps = u.overlaps;
+    st.pct = st.sec / 86400 * 100;
+    st.goalPct = st.goalSec ? Math.min(100, st.sec / st.goalSec * 100) : 0;
+    st.goalHit = st.goalSec ? st.sec >= st.goalSec : false;
+    return st;
+  };
+
+  W.rangeStats = function (from, to) {
+    var out = { from: from, to: to, days: 0, activeDays: 0, sec: 0, sumSec: 0, pct: 0, avgSec: 0, avgPct: 0, byCat: { fard: 0, nafl: 0, dhikr: 0, quran: 0, other: 0 }, est: 0, man: 0, rakah: 0, reps: 0, pages: 0, goalDays: 0, perDay: [] };
+    var d = from, guard = 0;
+    while (d <= to && guard++ < 800) {
+      var st = W.dayStats(d);
+      out.days++;
+      if (st.count) out.activeDays++;
+      out.sec += st.sec; out.sumSec += st.sumSec;
+      ['fard', 'nafl', 'dhikr', 'quran', 'other'].forEach(function (c) { out.byCat[c] += st.byCat[c]; });
+      out.est += st.est; out.man += st.man;
+      out.rakah += st.rakah; out.reps += st.reps; out.pages += st.pages;
+      if (st.goalHit) out.goalDays++;
+      out.perDay.push(st);
+      d = W.addDays(d, 1);
+    }
+    out.pct = out.days ? out.sec / (out.days * 86400) * 100 : 0;
+    out.avgSec = out.days ? out.sec / out.days : 0;
+    out.avgPct = out.pct;
+    return out;
+  };
+
+  W.avgPrevDays = function (day, n) {
+    var tot = 0, cnt = 0;
+    for (var i = 1; i <= (n || 7); i++) {
+      var st = W.dayStats(W.addDays(day, -i));
+      if (st.count) { tot += st.sec; cnt++; }
+    }
+    return cnt ? tot / cnt : 0;
+  };
+
+  /* --------------------------------------------------------- recommendations */
+  W.recommendations = function () {
+    var today = W.nowDay(), out = [];
+    var wr = W.weekRange(today), prevW = W.weekRange(W.addDays(wr[0], -7));
+    var cur = W.rangeStats(wr[0], today), prev = W.rangeStats(prevW[0], prevW[1]);
+    var all = W.rangeStats(W.addDays(today, -27), today);
+    if (!all.activeDays) return { items: [{ text: W.t('rec_none') }] };
+
+    if (prev.sec > 0 && cur.sec > 0) {
+      var ch = (cur.sec - prev.sec) / prev.sec * 100;
+      if (ch >= 8) out.push({ text: W.t('rec_week_up', { p: Math.round(ch) }), tone: 'up' });
+      else if (ch <= -15) out.push({ text: W.t('rec_week_down', { p: Math.round(Math.abs(ch)) }), tone: 'down' });
+    }
+    var dq = W.rangeStats(wr[0], today), dp = W.rangeStats(prevW[0], prevW[1]);
+    if (dp.byCat.dhikr > 0 && dq.byCat.dhikr > dp.byCat.dhikr * 1.1) {
+      out.push({ text: W.t('rec_dhikr_up', { p: Math.round((dq.byCat.dhikr / dp.byCat.dhikr - 1) * 100) }) });
+    }
+    var qE = W.state.entries.filter(function (e) { return e.cat === 'quran'; });
+    if (qE.length >= 3) {
+      var morning = qE.filter(function (e) { return e.start < 9 * 60; }).length;
+      var evening = qE.filter(function (e) { return e.start >= 17 * 60; }).length;
+      if (morning >= qE.length * 0.5) out.push({ text: W.t('rec_quran_fajr') });
+      else if (evening < qE.length * 0.25) out.push({ text: W.t('rec_quran_evening') });
+    }
+    var naflWeek = W.rangeStats(wr[0], today).byCat.nafl;
+    if (all.activeDays >= 4 && naflWeek === 0) out.push({ text: W.t('rec_nafl') });
+    var g = W.state.settings.goal;
+    if (g && all.avgSec / 60 < g * 0.5 && all.activeDays >= 5) out.push({ text: W.t('rec_goal', { a: Math.round(all.avgSec / 60), g: g }) });
+    var streak = 0, dd = today;
+    if (!W.dayStats(today).goalHit) dd = W.addDays(today, -1);
+    for (var i = 0; i < 60; i++) {
+      var st = W.dayStats(dd);
+      if (st.count && st.goalHit) { streak++; dd = W.addDays(dd, -1); } else break;
+    }
+    if (streak >= 3) out.push({ text: W.t('rec_streak', { n: streak }) });
+    return { items: out.slice(0, 4) };
+  };
+
+  /* ------------------------------------------------------------------ misc */
+  W.streakDays = function () {
+    var n = 0, d = W.nowDay();
+    if (!W.dayStats(d).goalHit) d = W.addDays(d, -1);
+    for (var i = 0; i < 400; i++) {
+      var st = W.dayStats(d);
+      if (st.count && st.goalHit) { n++; d = W.addDays(d, -1); } else break;
+    }
+    return n;
+  };
+  W.surahList = ['الفاتحة', 'البقرة', 'آل عمران', 'النساء', 'المائدة', 'الأنعام', 'الأعراف', 'الأنفال', 'التوبة', 'يونس', 'هود', 'يوسف', 'الرعد', 'إبراهيم', 'الحجر', 'النحل', 'الإسراء', 'الكهف', 'مريم', 'طه', 'الأنبياء', 'الحج', 'المؤمنون', 'النور', 'الفرقان', 'الشعراء', 'النمل', 'القصص', 'العنكبوت', 'الروم', 'لقمان', 'السجدة', 'الأحزاب', 'سبأ', 'فاطر', 'يس', 'الصافات', 'ص', 'الزمر', 'غافر', 'فصلت', 'الشورى', 'الزخرف', 'الدخان', 'الجاثية', 'الأحقاف', 'محمد', 'الفتح', 'الحجرات', 'ق', 'الذاريات', 'الطور', 'النجم', 'القمر', 'الرحمن', 'الواقعة', 'الحديد', 'المجادلة', 'الحشر', 'الممتحنة', 'الصف', 'الجمعة', 'المنافقون', 'التغابن', 'الطلاق', 'التحريم', 'الملك', 'القلم', 'الحاقة', 'المعارج', 'نوح', 'الجن', 'المزمل', 'المدثر', 'القيامة', 'الإنسان', 'المرسلات', 'النبأ', 'النازعات', 'عبس', 'التكوير', 'الانفطار', 'المطففين', 'الانشقاق', 'البروج', 'الطارق', 'الأعلى', 'الغاشية', 'الفجر', 'البلد', 'الشمس', 'الليل', 'الضحى', 'الشرح', 'التين', 'العلق', 'القدر', 'البينة', 'الزلزلة', 'العاديات', 'القارعة', 'التكاثر', 'العصر', 'الهمزة', 'الفيل', 'قريش', 'الماعون', 'الكوثر', 'الكافرون', 'النصر', 'المسد', 'الإخلاص', 'الفلق', 'الناس'];
+})();
+
+/* ==== dhikr.js ==== */
+/* وِرد | WIRD — dhikr reference list + one unified average (computed, not assumed) */
+(function () {
+  'use strict';
+  var W = window.WIRD;
+
+  /* Reference list: the well-known formulas a Muslim repeats, short → long.
+     Every entry is the formula itself; its duration is derived from the number
+     of Arabic letters it contains, at a steady recitation rate. */
+  var REF = [
+    /* — short (2–5 words) — */
+    { ar: 'سبحان الله', en: 'SubhanAllah', g: 'short' },
+    { ar: 'الحمد لله', en: 'Alhamdulillah', g: 'short' },
+    { ar: 'الله أكبر', en: 'Allahu Akbar', g: 'short' },
+    { ar: 'لا إله إلا الله', en: 'La ilaha illa Allah', g: 'short' },
+    { ar: 'أستغفر الله', en: 'Astaghfirullah', g: 'short' },
+    { ar: 'سبحان الله وبحمده', en: 'SubhanAllahi wa bihamdih', g: 'short' },
+    { ar: 'سبحان الله العظيم', en: 'SubhanAllah al-Adhim', g: 'short' },
+    { ar: 'ربي اغفر لي', en: 'Rabbighfir li', g: 'short' },
+    { ar: 'حسبي الله ونعم الوكيل', en: 'Hasbiyallahu wa ni\'mal wakil', g: 'short' },
+    { ar: 'لا حول ولا قوة إلا بالله', en: 'La hawla wa la quwwata illa billah', g: 'short' },
+    { ar: 'اللهم صل على محمد', en: 'Allahumma salli ala Muhammad', g: 'short' },
+    { ar: 'يا حي يا قيوم برحمتك أستغيث', en: 'Ya Hayyu ya Qayyum bi rahmatika astaghith', g: 'short' },
+    { ar: 'اللهم اجعل في قلبي نورا', en: 'Allahumma ij\'al fi qalbi nuran', g: 'short' },
+    { ar: 'رب اشرح لي صدري ويسر لي أمري', en: 'Rabbi ishrah li sadri wa yassir li amri', g: 'short' },
+    { ar: 'اللهم إني أسألك الجنة وأعوذ بك من النار', en: 'Allahumma inni as\'aluka al-jannah', g: 'short' },
+    { ar: 'باسمك اللهم أموت وأحيا', en: 'Bismika Allahumma amutu wa ahya', g: 'short' },
+    { ar: 'اللهم قني عذابك يوم تبعث عبادك', en: 'Allahumma qini adhabaka yawma tab\'athu ibadak', g: 'short' },
+    { ar: 'أستغفر الله العظيم وأتوب إليه', en: 'Astaghfirullah al-Adhim wa atubu ilayh', g: 'short' },
+    { ar: 'اللهم إني أسألك العفو والعافية', en: 'Allahumma inni as\'aluka al-\'afwa wal-\'afiyah', g: 'short' },
+
+    /* — medium (a clause or two) — */
+    { ar: 'سبحان الله والحمد لله ولا إله إلا الله والله أكبر', en: 'SubhanAllah wal-hamdulillah wa la ilaha illa Allah wallahu akbar', g: 'medium' },
+    { ar: 'اللهم صل وسلم على نبينا محمد', en: 'Allahumma salli wa sallim ala nabiyyina Muhammad', g: 'medium' },
+    { ar: 'لا إله إلا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير', en: 'La ilaha illa Allah wahdahu la sharika lah...', g: 'medium' },
+    { ar: 'لا إله إلا أنت سبحانك إني كنت من الظالمين', en: 'La ilaha illa anta subhanaka inni kuntu min al-zalimin', g: 'medium' },
+    { ar: 'أصبحنا وأصبح الملك لله والحمد لله', en: 'Asbahna wa asbaha al-mulku lillah (morning)', g: 'medium' },
+    { ar: 'أمسينا وأمسى الملك لله والحمد لله', en: 'Amsayna wa amsa al-mulku lillah (evening)', g: 'medium' },
+    { ar: 'اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور', en: 'Allahumma bika asbahna wa bika amsayna...', g: 'medium' },
+    { ar: 'اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام', en: 'Allahumma anta al-Salam wa minka al-Salam', g: 'medium' },
+    { ar: 'اللهم اغفر لي وارحمني واهدني وعافني وارزقني', en: 'Allahumma ighfir li warhamni wahdini wa\'afini warzuqni', g: 'medium' },
+    { ar: 'اللهم إني أعوذ بك من الهم والحزن والعجز والكسل', en: 'Allahumma inni a\'udhu bika min al-hammi wal-hazan', g: 'medium' },
+    { ar: 'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار', en: 'Rabbana atina fi al-dunya hasanah...', g: 'medium' },
+    { ar: 'اللهم إني أسألك علما نافعا ورزقا طيبا وعملا متقبلا', en: 'Allahumma inni as\'aluka \'ilman nafi\'an', g: 'medium' },
+    { ar: 'أستغفر الله لي ولوالدي وللمؤمنين والمؤمنات', en: 'Astaghfirullah li wa li-walidayya wa lil-mu\'minin', g: 'medium' },
+    { ar: 'اللهم إني أسألك من فضلك ورحمتك فإنه لا يملكها إلا أنت', en: 'Allahumma inni as\'aluka min fadlika wa rahmatik', g: 'medium' },
+    { ar: 'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور', en: 'Alhamdulillah alladhi ahyana ba\'da ma amatana', g: 'medium' },
+    { ar: 'اللهم صل وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين', en: 'Allahumma salli wa sallim wa barik ala sayyidina Muhammad', g: 'medium' },
+    { ar: 'أستغفر الله أستغفر الله أستغفر الله', en: 'Astaghfirullah ×3 (after prayer)', g: 'medium' },
+
+    /* — long (full sentences) — */
+    { ar: 'سبحان الله وبحمده سبحان الله العظيم', en: 'SubhanAllahi wa bihamdih, SubhanAllah al-Adhim', g: 'long' },
+    { ar: 'سبحان الله عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته', en: 'SubhanAllah \'adada khalqihi wa rida nafsih...', g: 'long' },
+    { ar: 'سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته', en: 'SubhanAllahi wa bihamdihi \'adada khalqihi...', g: 'long' },
+    { ar: 'الله أكبر كبيرا والحمد لله كثيرا وسبحان الله بكرة وأصيلا', en: 'Allahu akbar kabiran wal-hamdulillahi kathira', g: 'long' },
+    { ar: 'اللهم إني أسألك بأنك أنت الله الأحد الصمد الذي لم يلد ولم يولد ولم يكن له كفوا أحد', en: 'Allahumma inni as\'aluka bi-annaka anta Allah al-Ahad al-Samad', g: 'long' },
+    { ar: 'اللهم إني أعوذ بك من الكفر والفقر وأعوذ بك من عذاب القبر', en: 'Allahumma inni a\'udhu bika min al-kufri wal-faqr', g: 'long' },
+    { ar: 'اللهم إني أعوذ بك من زوال نعمتك وتحول عافيتك وفجأة نقمتك وجميع سخطك', en: 'Allahumma inni a\'udhu bika min zawali ni\'matik', g: 'long' },
+    { ar: 'رضيت بالله ربا وبالإسلام دينا وبمحمد صلى الله عليه وسلم نبيا', en: 'Raditu billahi rabban wa bil-islami dinan', g: 'long' },
+    { ar: 'أعوذ بكلمات الله التامات من شر ما خلق', en: 'A\'udhu bi-kalimatillah al-tammati min sharri ma khalaq', g: 'long' },
+    { ar: 'اللهم عافني في بدني اللهم عافني في سمعي اللهم عافني في بصري لا إله إلا أنت', en: 'Allahumma \'afini fi badani...', g: 'long' }
+  ];
+
+  /* Duration model: count the Arabic letters of the formula (spaces, diacritics
+     and punctuation excluded) and apply a steady recitation rate. The rate is
+     calibrated on the three anchors the brief already used:
+       سبحان الله (9 letters) ≈ 2 s · لا إله إلا الله (12) ≈ 3 s · الصلاة على النبي ≈ 3 s
+     which gives ~0.235 s per letter at a calm, repeatable pace. */
+  var RATE = 0.235;
+  var MIN = 1.2;
+
+  function letters(s) {
+    var clean = s.replace(/[\u064B-\u0652\u0670\u0640]/g, '')      /* harakat, tatweel */
+      .replace(/[^\u0621-\u064A\u0660-\u0669]/g, '');              /* keep letters only */
+    return clean.length;
+  }
+
+  REF.forEach(function (d) {
+    d.letters = letters(d.ar);
+    d.sec = Math.max(MIN, Math.round(d.letters * RATE * 10) / 10);
+  });
+
+  var sum = REF.reduce(function (s, d) { return s + d.sec; }, 0);
+  var avg = Math.round((sum / REF.length) * 10) / 10;
+
+  W.DHIKR_REF = REF;
+  W.DHIKR_RATE = RATE;
+  W.DHIKR_AVG = avg;
+  W.DHIKR_STATS = {
+    count: REF.length,
+    sum: Math.round(sum * 10) / 10,
+    avg: avg,
+    short: REF.filter(function (d) { return d.g === 'short'; }).length,
+    medium: REF.filter(function (d) { return d.g === 'medium'; }).length,
+    long: REF.filter(function (d) { return d.g === 'long'; }).length,
+    min: Math.min.apply(null, REF.map(function (d) { return d.sec; })),
+    max: Math.max.apply(null, REF.map(function (d) { return d.sec; }))
+  };
+
+  /* one unified average, used for every dhikr entry */
+  W.dhikrSec = function () {
+    var s = W.state && W.state.settings;
+    var v = s && s.dhikrSec;
+    return (v && v > 0) ? v : avg;
+  };
+})();
+
+/* ==== ui.js ==== */
+/* وِرد | WIRD — ui helpers: sheets, toasts, charts, delegation */
+(function () {
+  'use strict';
+  var W = window.WIRD;
+
+  W.esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  W.q = function (sel, root) { return (root || document).querySelector(sel); };
+  W.qa = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  W.num = function (v, d) { var n = parseFloat(String(v).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : (d || 0); };
+  W.int = function (v, d) { var n = parseInt(String(v).replace(/[^\d\-]/g, ''), 10); return isFinite(n) ? n : (d || 0); };
+
+  /* ---------------------------------------------------------------- toast */
+  W.toast = function (msg, action) {
+    var host = W.q('#toasts');
+    if (!host) return;
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<span>' + W.esc(msg) + '</span>' + (action ? '<button type="button" data-act="' + action.act + '" data-id="' + W.esc(action.id || '') + '">' + W.esc(action.label) + '</button>' : '');
+    host.appendChild(el);
+    var t = setTimeout(function () { el.remove(); }, action ? 7000 : 3200);
+    el.addEventListener('click', function (ev) {
+      if (ev.target.closest('button')) { clearTimeout(t); setTimeout(function () { el.remove(); }, 60); }
+    });
+  };
+
+  /* ---------------------------------------------------------------- sheet */
+  W.closeSheet = function () {
+    var w = W.q('#sheetWrap');
+    if (w) w.remove();
+    W.sheetState = null;
+  };
+  W.openSheet = function (opts) {
+    W.closeSheet();
+    W.sheetState = opts;
+    var wrap = document.createElement('div');
+    wrap.className = 'sheet-wrap';
+    wrap.id = 'sheetWrap';
+    wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + W.esc(opts.title || '') + '">' +
+      '<div class="sheet-grab"></div>' +
+      '<h3>' + W.esc(opts.title || '') + '</h3>' +
+      (opts.sub ? '<p class="muted">' + W.esc(opts.sub) + '</p>' : '') +
+      '<div class="sheet-body">' + opts.body + '</div>' +
+      (opts.actions === false ? '' : '<div class="sheet-actions">' +
+        '<button class="btn" type="button" data-act="closeSheet">' + W.esc(W.t('cancel')) + '</button>' +
+        '<button class="btn primary" type="button" data-act="' + (opts.confirmAct || 'sheetConfirm') + '">' + W.esc(opts.confirmLabel || W.t('save')) + '</button>' +
+        '</div>') +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (ev) { if (ev.target === wrap) W.closeSheet(); });
+    var first = wrap.querySelector('input:not([type=hidden]), select, textarea');
+    if (first && !('ontouchstart' in window)) setTimeout(function () { first.focus(); }, 30);
+  };
+
+  W.confirm = function (title, body, onYes, yesLabel) {
+    W.openSheet({
+      title: title, sub: body, confirmAct: 'confirmYes', confirmLabel: yesLabel || W.t('confirm'),
+      body: '<input type="hidden" id="confirmToken" value="' + Date.now() + '">',
+      onConfirm: onYes
+    });
+    W.sheetState.onConfirm = onYes;
+  };
+
+  /* ---------------------------------------------------------------- charts */
+  W.ringSVG = function (pct, size) {
+    size = size || 132;
+    var r = size / 2 - 9, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+    var off = c * (1 - p / 100);
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
+      '<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="var(--gold)"/><stop offset="100%" stop-color="var(--green2)"/></linearGradient></defs>' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--ring-track)" stroke-width="9"/>' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="url(#rg)" stroke-width="9" ' +
+      'stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg>';
+  };
+
+  W.barsSVG = function (values, labels, goal) {
+    var w = 320, h = 120, n = Math.max(1, values.length), gap = 3;
+    var max = Math.max.apply(null, values.concat([goal || 0, 1]));
+    var bw = (w - gap * (n - 1)) / n;
+    var bars = values.map(function (v, i) {
+      var bh = Math.max(1.5, (v / max) * (h - 6));
+      var x = i * (bw + gap), y = h - bh;
+      var hi = goal && v >= goal;
+      return '<rect class="b' + (hi ? ' hi' : '') + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2.5"></rect>';
+    }).join('');
+    var gl = goal ? '<line class="axis" x1="0" x2="' + w + '" y1="' + (h - (goal / max) * (h - 6)).toFixed(1) + '" y2="' + (h - (goal / max) * (h - 6)).toFixed(1) + '" stroke-dasharray="3 3"></line>' : '';
+    return '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' + gl + bars + '</svg>';
+  };
+
+  W.donutSVG = function (parts) {
+    var size = 108, r = 44, c = 2 * Math.PI * r, acc = 0;
+    var total = parts.reduce(function (s, p) { return s + p.value; }, 0) || 1;
+    var colors = ['var(--gold)', 'var(--green)', 'var(--green2)', 'var(--line2)', 'var(--ink3)'];
+    var segs = parts.map(function (p, i) {
+      var frac = p.value / total, dash = frac * c, off = c * (1 - acc) ;
+      acc += frac;
+      if (!p.value) return '';
+      return '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + colors[i % colors.length] +
+        '" stroke-width="12" stroke-dasharray="' + dash.toFixed(1) + ' ' + (c - dash).toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"></circle>';
+    }).join('');
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--ring-track)" stroke-width="12"/>' + segs + '</svg>';
+  };
+
+  /* ---------------------------------------------------------------- layout */
+  W.card = function (inner, cls) { return '<div class="card' + (cls ? ' ' + cls : '') + '">' + inner + '</div>'; };
+  W.secHead = function (title, right) {
+    return '<div class="sec-head"><h2>' + W.esc(title) + '</h2>' + (right ? '<span class="muted">' + right + '</span>' : '') + '</div>';
+  };
+  W.stat = function (k, v, unit) {
+    return '<div class="stat"><div class="k">' + W.esc(k) + '</div><div class="v">' + v + (unit ? ' <span>' + W.esc(unit) + '</span>' : '') + '</div></div>';
+  };
+  W.kv = function (k, v) { return '<div class="kv"><span class="k">' + W.esc(k) + '</span><b>' + v + '</b></div>'; };
+  W.empty = function (icon, title, hint) {
+    return '<div class="empty"><div class="big">' + icon + '</div><div style="font-weight:650;color:var(--ink2)">' + W.esc(title) + '</div>' +
+      (hint ? '<div class="small" style="margin-top:4px">' + W.esc(hint) + '</div>' : '') + '</div>';
+  };
+  W.methodPill = function (m) {
+    return '<span class="pill ' + (m === 'auto' ? 'auto' : 'manual') + '">' + W.esc(W.t(m === 'auto' ? 'estimated' : 'manual')) + '</span>';
+  };
+
+  /* ------------------------------------------------------------- delegation */
+  var handlers = {};
+  W.on = function (act, fn) { handlers[act] = fn; };
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    var fn = handlers[act];
+    if (!fn) return;
+    ev.preventDefault();
+    var data = {};
+    Array.prototype.forEach.call(btn.attributes, function (a) {
+      if (a.name.indexOf('data-') === 0 && a.name !== 'data-act') data[a.name.slice(5)] = a.value;
+    });
+    fn(data, btn, ev);
+  });
+
+  document.addEventListener('input', function (ev) {
+    var inp = ev.target.closest('[data-oninput]');
+    if (!inp) return;
+    var fn = handlers[inp.getAttribute('data-oninput')];
+    if (fn) fn({ value: inp.value }, inp, ev);
+  });
+
+  document.addEventListener('change', function (ev) {
+    var inp = ev.target.closest('[data-onchange]');
+    if (!inp) return;
+    var fn = handlers[inp.getAttribute('data-onchange')];
+    if (fn) fn({ value: inp.value }, inp, ev);
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && W.q('#sheetWrap')) { W.closeSheet(); }
+    if (ev.key === 'Enter' && ev.target.matches('[data-onenter]')) {
+      var fn = handlers[ev.target.getAttribute('data-onenter')];
+      if (fn) { ev.preventDefault(); fn({ value: ev.target.value }, ev.target, ev); }
+    }
+  });
+
+  /* value helpers for sheet inputs */
+  W.val = function (id) { var el = W.q('#' + id); return el ? el.value : ''; };
+  W.checked = function (id) { var el = W.q('#' + id); return !!(el && el.checked); };
+})();
+
+/* ==== sheets.js ==== */
+/* وِرد | WIRD — recording sheets */
+(function () {
+  'use strict';
+  var W = window.WIRD;
+
+  function timeVal(min) { return W.pad(Math.floor(min / 60)) + ':' + W.pad(min % 60); }
+  function parseTime(v, dflt) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(v || '');
+    return m ? (parseInt(m[1], 10) % 24) * 60 + parseInt(m[2], 10) : dflt;
+  }
+  W.parseTime = parseTime;
+  W.timeVal = timeVal;
+
+  var DHIKR_KEYS = ['subhan', 'hamd', 'akbar', 'tahlil', 'istighfar', 'salawat'];
+  var NAFL_PRESETS = [
+    { key: 'qiyam', qty: 11, label: 'qiyam' },
+    { key: 'witr', qty: 3, label: 'witr' },
+    { key: 'sunnah', qty: 12, label: 'sunnah' },
+    { key: 'rakah', qty: 2, label: 'nafl' }
+  ];
+  W.DHIKR_KEYS = DHIKR_KEYS;
+  W.NAFL_PRESETS = NAFL_PRESETS;
+
+  function methodSeg(method) {
+    return '<div class="seg" role="group">' +
+      '<button type="button" data-act="sheetMethod" data-m="auto" aria-pressed="' + (method === 'auto') + '">' + W.esc(W.t('autoCalc')) + '</button>' +
+      '<button type="button" data-act="sheetMethod" data-m="manual" aria-pressed="' + (method === 'manual') + '">' + W.esc(W.t('manualCalc')) + '</button>' +
+      '</div>';
+  }
+
+  function manualFields(d) {
+    var sec = d.manualSec || 0;
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return '<div class="inline">' +
+      '<div class="field grow"><label>' + W.esc(W.t('hours')) + '</label><input class="input" id="mH" inputmode="numeric" value="' + (h || '') + '" placeholder="0" data-oninput="sheetInput" data-field="mH"></div>' +
+      '<div class="field grow"><label>' + W.esc(W.t('minutes')) + '</label><input class="input" id="mM" inputmode="numeric" value="' + (m || '') + '" placeholder="0" data-oninput="sheetInput" data-field="mM"></div>' +
+      '<div class="field grow"><label>' + W.esc(W.t('seconds')) + '</label><input class="input" id="mS" inputmode="numeric" value="' + (s || '') + '" placeholder="0" data-oninput="sheetInput" data-field="mS"></div>' +
+      '</div>';
+  }
+
+  function computed(d) {
+    var st = W.state.settings;
+    if (d.method === 'manual') return (d.manualSec || 0);
+    if (d.type === 'prayer') return (st.pdef[d.kind] || 0) * 60;
+    if (d.type === 'nafl') return (d.qty || 0) * (st.rakahSec || 120);
+    if (d.type === 'dhikr') return (d.reps || 0) * W.dhikrSec();
+    if (d.type === 'quran') return (d.pages || 0) * (st.quranSec || 120);
+    if (d.type === 'other') return (d.minutes || 0) * 60;
+    if (d.type === 'edit') return d.autoSec != null ? d.autoSec : (d.manualSec || 0);
+    return 0;
+  }
+
+  function preview(d) {
+    var sec = computed(d);
+    var extra = '';
+    if (d.method === 'auto') {
+      if (d.type === 'nafl') extra = (d.qty || 0) + ' × ' + (W.state.settings.rakahSec || 120) + 's';
+      else if (d.type === 'dhikr') extra = W.fmtNum(d.reps || 0) + ' × ' + W.dhikrSec() + 's';
+      else if (d.type === 'quran') extra = (d.pages || 0) + ' × ' + (W.state.settings.quranSec || 120) + 's';
+      else if (d.type === 'prayer') extra = (W.state.settings.pdef[d.kind] || 0) + ' ' + W.t('minutesShort');
+    }
+    return '<div class="note info" id="sheetPreview" aria-live="polite">' +
+      '<b>' + W.esc(W.t('duration')) + ': ' + W.esc(W.fmtDur(sec)) + '</b>' +
+      (extra ? ' <span class="small">(' + W.esc(extra) + ')</span>' : '') + '</div>';
+  }
+  W.sheetPreview = function () {
+    var el = W.q('#sheetPreview');
+    if (el && W.sheetState) el.outerHTML = preview(W.sheetState.draft);
+  };
+
+  function timeField(d) {
+    return '<div class="inline">' +
+      '<div class="field grow"><label>' + W.esc(W.t('time')) + '</label><input class="input" type="time" id="sTime" value="' + timeVal(d.start) + '" data-oninput="sheetInput" data-field="start"></div>' +
+      '<div class="field grow"><label>' + W.esc(W.t('date')) + '</label><input class="input" type="date" id="sDate" value="' + d.day + '" max="' + W.nowDay() + '" data-oninput="sheetInput" data-field="day"></div>' +
+      '</div>';
+  }
+
+  function noteField(d) {
+    return '<div class="field"><label>' + W.esc(W.t('note')) + ' <span class="muted">(' + W.esc(W.t('optional')) + ')</span></label>' +
+      '<input class="input" id="sNote" value="' + W.esc(d.note || '') + '" data-oninput="sheetInput" data-field="note" placeholder="—"></div>';
+  }
+
+  /* ------------------------------------------------------------- builders */
+  function openPrayer(kind, existing) {
+    var d = { type: 'prayer', kind: kind, method: 'auto', manualSec: (W.state.settings.pdef[kind] || 0) * 60, start: W.nextStart(), day: W.nowDay(), note: '', qty: 1 };
+    if (existing) { d.method = existing.method; d.manualSec = existing.sec; d.start = existing.start; d.day = existing.day; d.note = existing.note; d.editId = existing.id; }
+    W.openSheet({
+      title: W.t(kind), sub: W.t('method'), confirmAct: 'savePrayer', confirmLabel: W.t('save'),
+      body: methodSeg(d.method) + '<div id="autoWrap">' + '<p class="hint">' + W.esc(W.t('autoHint')) + ' · ' + (W.state.settings.pdef[kind] || 0) + ' ' + W.t('minutesShort') + '</p></div>' +
+        '<div id="manualWrap" class="' + (d.method === 'manual' ? '' : 'hide') + '">' + manualFields(d) + '</div>' +
+        preview(d) + timeField(d) + noteField(d)
+    });
+    W.sheetState.draft = d;
+  }
+
+  function openNafl(preset) {
+    var d = { type: 'nafl', method: 'auto', qty: preset ? preset.qty : 2, manualSec: 0, start: W.nextStart(), day: W.nowDay(), note: '', label: preset ? W.t(preset.label) : W.t('nafl'), kind: preset ? preset.key : 'rakah' };
+    var chips = NAFL_PRESETS.map(function (p) {
+      return '<button type="button" class="pick" data-act="naflPreset" data-key="' + p.key + '" data-qty="' + p.qty + '" aria-pressed="' + (d.kind === p.key && d.qty === p.qty) + '">' + W.esc(W.t(p.label)) + (p.key === 'qiyam' ? ' (11)' : p.key === 'sunnah' ? ' (12)' : ' (' + p.qty + ')') + '</button>';
+    }).join('');
+    W.openSheet({
+      title: W.t('addNafl'), sub: W.t('autoHint'), confirmAct: 'saveNafl', confirmLabel: W.t('save'),
+      body: '<div class="field"><label>' + W.esc(W.t('qtyRakahs')) + '</label><div class="picks">' + chips + '</div></div>' +
+        '<div class="field"><label>' + W.esc(W.t('qtyRakahs')) + '</label><input class="input" id="nQty" inputmode="numeric" value="' + d.qty + '" data-oninput="sheetInput" data-field="qty"></div>' +
+        methodSeg(d.method) + '<div id="manualWrap" class="hide">' + manualFields(d) + '</div>' + preview(d) + timeField(d) + noteField(d)
+    });
+    W.sheetState.draft = d;
+  }
+
+  function openDhikr(pre) {
+    var ref = W.DHIKR_REF;
+    var idx = 0;
+    if (typeof pre === 'number') idx = pre;
+    var d = { type: 'dhikr', dIdx: idx, reps: 100, method: 'auto', manualSec: 0, start: W.nextStart(), day: W.nowDay(), note: '', label: '', qty: null, kind: 'dhikr' };
+    var opts = ['short', 'medium', 'long'].map(function (g) {
+      var lbl = g === 'short' ? (W.lang === 'ar' ? 'قصيرة' : 'Short') : g === 'medium' ? (W.lang === 'ar' ? 'متوسطة' : 'Medium') : (W.lang === 'ar' ? 'طويلة' : 'Long');
+      return '<optgroup label="' + lbl + '">' + ref.map(function (x, i) {
+        return x.g === g ? '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + W.esc(x.ar) + '</option>' : '';
+      }).join('') + '</optgroup>';
+    }).join('');
+    W.openSheet({
+      title: W.t('addDhikr'), sub: W.t('dhikrUnifiedHint') + ' · ' + W.dhikrSec() + ' ' + W.t('seconds') + ' / ' + W.t('perRep'),
+      confirmAct: 'saveDhikr', confirmLabel: W.t('save'),
+      body: '<div class="field"><label>' + W.esc(W.t('pickDhikr')) + '</label><select class="input" id="dPick" data-oninput="sheetInput" data-field="dIdx">' + opts + '</select></div>' +
+        '<div class="field"><label>' + W.esc(W.t('qtyReps')) + '</label><input class="input" id="dReps" inputmode="numeric" value="' + d.reps + '" data-oninput="sheetInput" data-field="reps"></div>' +
+        methodSeg(d.method) + '<div id="manualWrap" class="hide">' + manualFields(d) + '</div>' + preview(d) + timeField(d) + noteField(d)
+    });
+    W.sheetState.draft = d;
+  }
+
+  function openQuran() {
+    var d = { type: 'quran', pages: 2, method: 'auto', manualSec: 0, start: W.nextStart(), day: W.nowDay(), note: '', surah: '', juz: '', from: '', to: '', kind: 'quran', label: '' };
+    var surahs = ['<option value="">—</option>'].concat(W.surahList.map(function (s, i) { return '<option value="' + (i + 1) + '">' + (i + 1) + '. ' + s + '</option>'; })).join('');
+    W.openSheet({
+      title: W.t('addQuran'), sub: W.t('autoHint'), confirmAct: 'saveQuran', confirmLabel: W.t('save'),
+      body: '<div class="inline">' +
+        '<div class="field grow"><label>' + W.esc(W.t('qtyPages')) + '</label><input class="input" id="qPages" inputmode="numeric" value="' + d.pages + '" data-oninput="sheetInput" data-field="pages"></div>' +
+        '<div class="field grow"><label>' + W.esc(W.t('startPage')) + '</label><input class="input" id="qFrom" inputmode="numeric" value="" data-oninput="sheetInput" data-field="from"></div>' +
+        '<div class="field grow"><label>' + W.esc(W.t('endPage')) + '</label><input class="input" id="qTo" inputmode="numeric" value="" data-oninput="sheetInput" data-field="to"></div>' +
+        '</div>' +
+        '<div class="inline">' +
+        '<div class="field grow"><label>' + W.esc(W.t('surah')) + '</label><select class="input" id="qSurah" data-oninput="sheetInput" data-field="surah">' + surahs + '</select></div>' +
+        '<div class="field grow"><label>' + W.esc(W.t('juz')) + '</label><input class="input" id="qJuz" inputmode="numeric" value="" data-oninput="sheetInput" data-field="juz"></div>' +
+        '</div>' +
+        methodSeg(d.method) + '<div id="manualWrap" class="hide">' + manualFields(d) + '</div>' + preview(d) + timeField(d) + noteField(d)
+    });
+    W.sheetState.draft = d;
+  }
+
+  function openOther() {
+    var d = { type: 'other', method: 'auto', minutes: 5, manualSec: 0, start: W.nextStart(), day: W.nowDay(), note: '', label: '', kind: 'other', qty: null };
+    var presets = ['dua', 'tafsir', 'listening', 'learning'];
+    var labels = { ar: { dua: 'دعاء', tafsir: 'تدبر / تفسير', listening: 'استماع للقرآن', learning: 'تعلّم علم' }, en: { dua: 'Du\'a', tafsir: 'Tafsir', listening: 'Listening to Quran', learning: 'Learning' } };
+    var chips = presets.map(function (k) {
+      return '<button type="button" class="pick" data-act="otherPreset" data-k="' + k + '" data-min="' + (W.state.settings.odef[k] || 5) + '" data-label="' + W.esc(labels[W.lang][k]) + '">' + W.esc(labels[W.lang][k]) + '</button>';
+    }).join('');
+    W.openSheet({
+      title: W.t('addOther'), confirmAct: 'saveOther', confirmLabel: W.t('save'),
+      body: '<div class="field"><label>' + W.esc(W.t('name')) + '</label><input class="input" id="oLabel" value="" data-oninput="sheetInput" data-field="label" placeholder="—"></div>' +
+        '<div class="picks">' + chips + '</div>' +
+        '<div class="field"><label>' + W.esc(W.t('qtyMinutes')) + '</label><input class="input" id="oMin" inputmode="numeric" value="' + d.minutes + '" data-oninput="sheetInput" data-field="minutes"></div>' +
+        preview(d) + timeField(d) + noteField(d)
+    });
+    W.sheetState.draft = d;
+  }
+
+  function autoSecFor(e) {
+    var st = W.state.settings;
+    if (e.cat === 'fard') return (st.pdef[e.kind] || 0) * 60;
+    if (e.cat === 'nafl') return (e.qty || 0) * (st.rakahSec || 120);
+    if (e.cat === 'dhikr') return (e.qty || 0) * W.dhikrSec();
+    if (e.cat === 'quran') return (e.qty || 0) * (st.quranSec || 120);
+    return null;
+  }
+
+  function openEdit(entry) {
+    var autoSec = autoSecFor(entry);
+    var d = { type: 'edit', method: entry.method, manualSec: entry.sec, autoSec: autoSec, start: entry.start, day: entry.day, note: entry.note || '', label: entry.label || '', qty: entry.qty, kind: entry.kind, cat: entry.cat, unit: entry.unit, editId: entry.id };
+    W.openSheet({
+      title: W.t('editEntry'), sub: W.entryName(entry) + (W.entryQty(entry) ? ' · ' + W.entryQty(entry) : ''),
+      confirmAct: 'saveEdit', confirmLabel: W.t('save'),
+      body: '<div class="field"><label>' + W.esc(W.t('name')) + '</label><input class="input" id="eLabel" value="' + W.esc(d.label) + '" data-oninput="sheetInput" data-field="label"></div>' +
+        (autoSec != null ? methodSeg(d.method) + '<div id="autoWrap" class="' + (d.method === 'manual' ? 'hide' : '') + '"><p class="hint">' + W.esc(W.t('autoHint')) + ' · ' + W.fmtDur(autoSec) + '</p></div>' : '') +
+        '<div id="manualWrap" class="' + (d.method === 'manual' || autoSec == null ? '' : 'hide') + '">' + manualFields(d) + '</div>' +
+        preview(d) + timeField(d) + noteField(d)
+    });
+    W.sheetState.draft = d;
+    if (autoSec == null) d.method = 'manual';
+  }
+
+  W.openPrayer = openPrayer; W.openNafl = openNafl; W.openDhikr = openDhikr; W.openQuran = openQuran; W.openOther = openOther; W.openEdit = openEdit;
+
+  /* -------------------------------------------------------------- handlers */
+  W.on('sheetMethod', function (data) {
+    var d = W.sheetState.draft;
+    d.method = data.m;
+    var mw = W.q('#manualWrap');
+    if (mw) mw.classList.toggle('hide', d.method !== 'manual');
+    var aw = W.q('#autoWrap');
+    if (aw) aw.classList.toggle('hide', d.method !== 'auto');
+    var seg = W.q('.sheet .seg');
+    if (seg) W.qa('.sheet .seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === d.method)); });
+    W.sheetPreview();
+  });
+
+  W.on('sheetInput', function (data, el) {
+    var d = W.sheetState.draft, f = el.getAttribute('data-field');
+    var v = data.value;
+    if (f === 'start') { d.start = parseTime(v, d.start); d.timeTouched = true; }
+    else if (f === 'day') d.day = v || d.day;
+    else if (f === 'note') d.note = v;
+    else if (f === 'label') d.label = v;
+    else if (f === 'qty') d.qty = W.int(v, 0);
+    else if (f === 'reps') d.reps = W.int(v, 0);
+    else if (f === 'dIdx') d.dIdx = W.int(v, 0);
+    else if (f === 'pages') { d.pages = W.int(v, 0); if (d.from && d.to) { d.pages = Math.max(0, W.int(d.to, 0) - W.int(d.from, 0) + 1); var pf = W.q('#qPages'); if (pf) pf.value = d.pages; } }
+    else if (f === 'from') { d.from = v; if (v && d.to) { d.pages = Math.max(0, W.int(d.to, 0) - W.int(v, 0) + 1); var pf2 = W.q('#qPages'); if (pf2) pf2.value = d.pages; } }
+    else if (f === 'to') { d.to = v; if (v && d.from) { d.pages = Math.max(0, W.int(v, 0) - W.int(d.from, 0) + 1); var pf3 = W.q('#qPages'); if (pf3) pf3.value = d.pages; } }
+    else if (f === 'surah') d.surah = v;
+    else if (f === 'juz') d.juz = v;
+    else if (f === 'minutes') d.minutes = W.int(v, 0);
+    else if (f === 'mH' || f === 'mM' || f === 'mS') {
+      var h = W.int(W.val('mH'), 0), m = W.int(W.val('mM'), 0), s = W.int(W.val('mS'), 0);
+      d.manualSec = Math.max(0, h * 3600 + m * 60 + s);
+    }
+    W.sheetPreview();
+  });
+
+  W.on('naflPreset', function (data) {
+    var d = W.sheetState.draft;
+    d.kind = data.key; d.qty = W.int(data.qty, 2);
+    d.label = W.t(data.key === 'rakah' ? 'nafl' : data.key);
+    var q = W.q('#nQty'); if (q) q.value = d.qty;
+    W.qa('.sheet .picks .pick').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === d.kind)); });
+    W.sheetPreview();
+  });
+
+  W.on('dhikrPick', function (data) {
+    W.openDhikr(W.int(data.i, 0));
+  });
+
+  W.on('otherPreset', function (data) {
+    var d = W.sheetState.draft;
+    d.label = data.label; d.minutes = W.int(data.min, 5);
+    var l = W.q('#oLabel'); if (l) l.value = d.label;
+    var m = W.q('#oMin'); if (m) m.value = d.minutes;
+    W.sheetPreview();
+  });
+
+  W.on('closeSheet', function () { W.closeSheet(); });
+  W.on('confirmYes', function () {
+    var st = W.sheetState;
+    W.closeSheet();
+    if (st && st.onConfirm) st.onConfirm();
+  });
+
+  function finish(msg, entry) {
+    var sec = computed(W.sheetState.draft);
+    if (!(sec > 0)) { W.toast(W.t('duration') + ': 0'); return null; }
+    var d = W.sheetState.draft;
+    return { sec: sec, d: d };
+  }
+
+  function fitDay(d, sec) {
+    var dur = Math.ceil(sec / 60);
+    if (d.timeTouched || dur > 1440) return d;
+    if (d.start + dur > 1440 && W.entriesOf(d.day).length === 0) d.start = Math.max(0, 1440 - dur);
+    return d;
+  }
+
+  function commit(entryFields, isEdit) {
+    var d = W.sheetState.draft;
+    var sec = Math.round(computed(d));
+    if (!(sec > 0)) { W.toast(W.t('noData')); return; }
+    fitDay(d, sec);
+    if (isEdit) {
+      W.updateEntry(d.editId, { sec: sec, method: d.method, start: d.start, day: d.day, note: d.note, label: d.label || '' });
+      W.closeSheet();
+      W.toast(W.t('entryUpdated'));
+      W.render();
+      return;
+    }
+    W.addEntry(Object.assign({ sec: sec, method: d.method, start: d.start, day: d.day, note: d.note }, entryFields));
+    W.closeSheet();
+    W.toast(W.t('entryAdded'));
+    W.render();
+  }
+
+  W.on('savePrayer', function () {
+    var d = W.sheetState.draft;
+    if (!d.editId && W.fardEntry(d.day, d.kind)) { W.toast(W.t('alreadyRecorded')); W.closeSheet(); return; }
+    commit({ cat: 'fard', kind: d.kind, qty: 1, unit: null, label: '' }, !!d.editId);
+  });
+  W.on('saveNafl', function () {
+    var d = W.sheetState.draft;
+    commit({ cat: 'nafl', kind: d.kind, qty: d.qty, unit: 'rakah', label: d.label || W.t('nafl') });
+  });
+  W.on('saveDhikr', function () {
+    var d = W.sheetState.draft;
+    var ref = W.DHIKR_REF[d.dIdx] || W.DHIKR_REF[0];
+    commit({ cat: 'dhikr', kind: 'dhikr', qty: d.reps, unit: 'rep', label: ref.ar });
+  });
+  W.on('saveQuran', function () {
+    var d = W.sheetState.draft;
+    var note = d.note || '';
+    var bits = [];
+    if (d.from && d.to) bits.push(d.from + '→' + d.to);
+    if (d.surah) bits.push(W.surahList[W.int(d.surah, 1) - 1] || '');
+    if (d.juz) bits.push(W.t('juz') + ' ' + d.juz);
+    var fullNote = [bits.join(' · '), note].filter(Boolean).join(' — ');
+    commit({ cat: 'quran', kind: 'quran', qty: d.pages, unit: 'page', label: W.t('quran_full'), note: fullNote });
+  });
+  W.on('saveOther', function () {
+    var d = W.sheetState.draft;
+    commit({ cat: 'other', kind: 'other', qty: null, unit: null, label: d.label || W.t('other_full') });
+  });
+  W.on('saveEdit', function () {
+    var d = W.sheetState.draft;
+    var sec = Math.round(computed(d));
+    if (!(sec > 0)) { W.toast(W.t('noData')); return; }
+    fitDay(d, sec);
+    W.updateEntry(d.editId, { sec: sec, method: d.method, start: d.start, day: d.day, note: d.note, label: d.label || '' });
+    W.closeSheet();
+    W.toast(W.t('entryUpdated'));
+    W.render();
+  });
+})();
+
+/* ==== views1.js ==== */
+/* وِرد | WIRD — views: today + record */
+(function () {
+  'use strict';
+  var W = window.WIRD;
+
+  W._lastDeleted = null;
+
+  /* ------------------------------------------------------------- fragments */
+  W.prayerRow = function (kind, day) {
+    var e = W.fardEntry(day, kind);
+    var def = W.state.settings.pdef[kind] || 0;
+    var right = e
+      ? '<span class="chip green">' + W.esc(W.fmtDur(e.sec)) + '</span>' + W.methodPill(e.method) +
+        '<button class="icon-btn" type="button" data-act="editEntry" data-id="' + e.id + '" aria-label="' + W.esc(W.t('edit')) + '">✎</button>' +
+        '<button class="icon-btn" type="button" data-act="delEntry" data-id="' + e.id + '" aria-label="' + W.esc(W.t('delete')) + '">✕</button>'
+      : '<button class="btn sm primary" type="button" data-act="fardAuto" data-kind="' + kind + '">' + W.esc(W.t('markDone')) + '</button>' +
+        '<button class="btn sm ghost" type="button" data-act="fardManual" data-kind="' + kind + '">' + W.esc(W.t('addManual')) + '</button>';
+    return '<div class="prayer' + (e ? ' done' : '') + '">' +
+      '<div class="picon">' + (e ? '✓' : '🕌') + '</div>' +
+      '<div class="grow"><div class="pname">' + W.esc(W.t(kind)) + '</div>' +
+      '<div class="pmeta">' + (e ? W.esc(W.t('recorded')) + ' · ' + W.fmtClock(e.start) : def + ' ' + W.t('minutesShort') + ' · ' + W.esc(W.t('notRecorded'))) + '</div></div>' +
+      '<div class="end">' + right + '</div></div>';
+  };
+
+  W.timelineHTML = function (list, opts) {
+    if (!list.length) return W.empty('🕊️', W.t('noData'), W.t('noDataHint'));
+    opts = opts || {};
+    return '<div class="tl">' + list.map(function (e) {
+      return '<div class="tl-item">' +
+        '<div class="t">' + W.fmtClock(e.start) + '</div>' +
+        '<div class="h">' + W.esc(W.entryName(e)) + (W.entryQty(e) ? ' <span class="muted small">· ' + W.esc(W.entryQty(e)) + '</span>' : '') + '</div>' +
+        '<div class="row wrap" style="gap:6px;margin-top:4px">' +
+        '<span class="chip">' + W.esc(W.fmtDur(e.sec)) + '</span>' + W.methodPill(e.method) +
+        (e.note ? '<span class="muted small">' + W.esc(e.note) + '</span>' : '') +
+        '<span class="grow"></span>' +
+        '<button class="link-btn" type="button" data-act="editEntry" data-id="' + e.id + '">' + W.esc(W.t('edit')) + '</button>' +
+        '<button class="link-btn" type="button" style="color:var(--danger)" data-act="delEntry" data-id="' + e.id + '">' + W.esc(W.t('delete')) + '</button>' +
+        '</div></div>';
+    }).join('') + '</div>';
+  };
+
+  /* ---------------------------------------------------------------- today */
+  W.viewToday = function () {
+    var day = W.nowDay(), st = W.dayStats(day), yst = W.dayStats(W.addDays(day, -1));
+    var goalSec = st.goalSec || 1;
+    var left = Math.max(0, goalSec - st.sec);
+    var dSec = st.sec - yst.sec;
+    var vsTxt = !yst.count ? W.t('noRecords') : (Math.abs(dSec) < 60 ? W.t('sameAs') : (dSec > 0 ? W.t('moreThan') : W.t('lessThan')));
+    var vsChip = yst.count ? '<span class="chip ' + (dSec > 0 ? 'green' : dSec < 0 ? 'danger' : '') + '">' +
+      (dSec === 0 ? '=' : (dSec > 0 ? '▲ ' : '▼ ') + W.fmtDur(Math.abs(dSec))) + ' · ' + W.esc(vsTxt) + '</span>' : '<span class="chip">' + W.esc(W.t('vsYesterday')) + ': —</span>';
+
+    var hero = '<div class="card"><div class="hero">' +
+      '<div class="ring">' + W.ringSVG(st.pct) +
+      '<div class="val"><div class="pct">' + W.fmtPct(st.pct).replace('%', '') + '<small>%</small></div><div class="lbl">' + W.esc(W.t('percentOfDay')) + '</div></div></div>' +
+      '<div class="hero-meta">' +
+      '<div class="muted small">' + W.esc(W.fmtDay(day)) + '</div>' +
+      '<div class="hero-time">' + W.esc(W.fmtDur(st.sec)) + '</div>' +
+      '<div class="row wrap" style="gap:6px">' + vsChip + (st.overlaps ? '<span class="chip warn">⧗ ' + W.esc(W.t('overlapWarn')) + '</span>' : '') + '</div>' +
+      '<div><div class="row small" style="justify-content:space-between;margin-bottom:5px"><span class="muted">' + W.esc(W.t('dailyGoal')) + ' · ' + W.fmtMin(goalSec) + '</span><span class="mono">' + Math.round(st.goalPct) + '%</span></div>' +
+      '<div class="bar' + (st.goalHit ? '' : ' gold') + '"><i style="width:' + st.goalPct.toFixed(1) + '%"></i></div>' +
+      '<div class="muted small" style="margin-top:6px">' + (st.goalHit ? '✓ ' + W.esc(W.t('goalReached')) : W.esc(W.t('goalLeft')) + ' ' + W.esc(W.fmtMin(left))) + '</div></div>' +
+      '</div></div></div>';
+
+    var stats = '<div class="grid3" style="margin-top:12px">' +
+      W.stat(W.t('fard'), W.fmtDur(st.byCat.fard)) +
+      W.stat(W.t('nafl'), W.fmtDur(st.byCat.nafl)) +
+      W.stat(W.t('dhikr'), W.fmtDur(st.byCat.dhikr)) +
+      '</div><div class="grid2" style="margin-top:8px">' +
+      W.stat(W.t('quran'), W.fmtDur(st.byCat.quran)) +
+      W.stat(W.t('other'), W.fmtDur(st.byCat.other)) +
+      '</div>';
+
+    var split = '<div class="card" style="margin-top:12px">' +
+      '<div class="row small" style="justify-content:space-between"><span class="muted">' + W.esc(W.t('estimatedTotal')) + '</span><b class="mono">' + W.esc(W.fmtDur(st.est)) + '</b></div>' +
+      '<div class="row small" style="justify-content:space-between;margin-top:6px"><span class="muted">' + W.esc(W.t('manualTotal')) + '</span><b class="mono">' + W.esc(W.fmtDur(st.man)) + '</b></div>' +
+      '<div class="row small" style="justify-content:space-between;margin-top:6px"><span class="muted">' + W.esc(W.t('totalRakahs')) + ' · ' + W.esc(W.t('dhikrReps')) + ' · ' + W.esc(W.t('quranPages')) + '</span><b class="mono">' + W.fmtNum(st.rakah) + ' · ' + W.fmtNum(st.reps) + ' · ' + W.fmtNum(st.pages) + '</b></div>' +
+      '</div>';
+
+    var prayers = '<div class="card" style="margin-top:12px"><div class="picks">' + W.FARD.map(function (k) {
+      var e = W.fardEntry(day, k);
+      return '<button type="button" class="pick" data-act="prayerTap" data-kind="' + k + '" aria-pressed="' + !!e + '">' + W.esc(W.t(k)) + (e ? ' ✓' : '') + '</button>';
+    }).join('') + '</div></div>';
+
+    var recs = W.recommendations().items;
+    var recHTML = '<div class="sec">' + W.secHead(W.t('recommendations')) + '<div class="card"><div class="stack">' +
+      recs.map(function (r) { return '<div class="row" style="align-items:flex-start;gap:8px"><span style="color:var(--gold)">✦</span><span class="small">' + W.esc(r.text) + '</span></div>'; }).join('') +
+      '</div></div></div>';
+
+    var recent = W.entriesOf(day).slice(-4).reverse();
+    var recentHTML = '<div class="sec">' + W.secHead(W.t('activityLog'), '<button class="link-btn" type="button" data-act="nav" data-tab="record">' + W.esc(W.t('record')) + ' →</button>') +
+      '<div class="card">' + (recent.length ? recent.map(function (e) {
+        return '<div class="li"><span class="dot on"></span><div class="grow"><div class="name">' + W.esc(W.entryName(e)) + '</div>' +
+          '<div class="sub">' + W.fmtClock(e.start) + ' · ' + W.esc(W.fmtDur(e.sec)) + '</div></div>' + W.methodPill(e.method) + '</div>';
+      }).join('') : W.empty('🕊️', W.t('noData'), W.t('noDataHint'))) + '</div></div>';
+
+    return hero + stats + split + prayers + recHTML + recentHTML +
+      '<p class="footer-note">' + W.esc(W.t('aboutCalc')) + '</p>';
+  };
+
+  /* --------------------------------------------------------------- record */
+  W.viewRecord = function () {
+    var day = W.nowDay(), st = W.dayStats(day);
+    var fard = '<div class="card"><div class="stack" style="display:grid;gap:8px">' +
+      W.FARD.map(function (k) { return W.prayerRow(k, day); }).join('') + '</div></div>';
+
+    var nafl = '<div class="card"><div class="picks">' +
+      W.NAFL_PRESETS.map(function (p) {
+        return '<button type="button" class="pick" data-act="naflOpen" data-key="' + p.key + '">' + W.esc(W.t(p.label)) + ' · ' + p.qty + '</button>';
+      }).join('') + '</div>' +
+      '<p class="hint" style="margin-top:8px">' + W.esc(W.t('rakahDuration')) + ': ' + W.state.settings.rakahSec + 's</p></div>';
+
+    var dhikr = '<div class="card"><div class="picks">' +
+      W.DHIKR_REF.slice(0, 6).map(function (x, i) {
+        return '<button type="button" class="pick" data-act="dhikrOpen" data-i="' + i + '">' + W.esc(x.ar) + '</button>';
+      }).join('') +
+      '<button type="button" class="pick" data-act="dhikrOpen" data-i="-1">+ ' + W.esc(W.t('moreDhikr')) + '</button></div>' +
+      '<p class="hint" style="margin-top:8px">' + W.esc(W.t('dhikrUnifiedHint')) + ': ' + W.dhikrSec() + ' ' + W.t('seconds') + ' / ' + W.t('perRep') + '</p></div>';
+
+    var quran = '<div class="card"><div class="row"><div class="grow"><div class="name" style="font-weight:650">' + W.esc(W.t('quran_full')) + '</div>' +
+      '<div class="muted small">' + W.state.settings.quranSec / 60 + ' ' + W.t('minutesShort') + ' / ' + W.t('page') + '</div></div>' +
+      '<button class="btn sm primary" type="button" data-act="quranOpen">' + W.esc(W.t('add')) + '</button></div></div>';
+
+    var other = '<div class="card"><div class="row"><div class="grow"><div class="name" style="font-weight:650">' + W.esc(W.t('other_full')) + '</div>' +
+      '<div class="muted small">' + W.esc(W.t('manualHint')) + '</div></div>' +
+      '<button class="btn sm" type="button" data-act="otherOpen">' + W.esc(W.t('add')) + '</button></div></div>';
+
+    return '<div class="card"><div class="row"><div class="grow"><div class="muted small">' + W.esc(W.fmtDay(day)) + '</div>' +
+      '<div style="font-size:20px;font-weight:750">' + W.esc(W.fmtDur(st.sec)) + ' · ' + W.fmtPct(st.pct) + '</div></div>' +
+      '<button class="btn sm" type="button" data-act="openQuick">' + W.esc(W.t('quickAdd')) + '</button></div></div>' +
+      '<div class="sec">' + W.secHead(W.t('fard_full'), st.byCat.fard ? W.fmtDur(st.byCat.fard) : '') + fard + '</div>' +
+      '<div class="sec">' + W.secHead(W.t('nafl_full'), st.byCat.nafl ? W.fmtDur(st.byCat.nafl) : '') + nafl + '</div>' +
+      '<div class="sec">' + W.secHead(W.t('dhikr_full'), st.byCat.dhikr ? W.fmtDur(st.byCat.dhikr) : '') + dhikr + '</div>' +
+      '<div class="sec">' + W.secHead(W.t('quran_full'), st.byCat.quran ? W.fmtDur(st.byCat.quran) : '') + quran + '</div>' +
+      '<div class="sec">' + W.secHead(W.t('other_full'), st.byCat.other ? W.fmtDur(st.byCat.other) : '') + other + '</div>' +
+      '<div class="sec">' + W.secHead(W.t('timeline'), st.count ? st.count + ' ' + W.t('entries') : '') +
+      '<div class="card">' + W.timelineHTML(W.entriesOf(day).slice().reverse()) + '</div></div>';
+  };
+
+  /* -------------------------------------------------------------- actions */
+  W.on('fardAuto', function (data) {
+    var day = W.nowDay(), kind = data.kind;
+    if (W.fardEntry(day, kind)) { W.toast(W.t('alreadyRecorded')); return; }
+    var sec = (W.state.settings.pdef[kind] || 0) * 60;
+    W.addEntry({ cat: 'fard', kind: kind, sec: sec, method: 'auto', qty: 1, unit: null, start: W.nextStart(day), day: day });
+    W.toast(W.t('prayerAdded') + ' · ' + W.fmtDur(sec));
+    W.render();
+  });
+
+  W.on('fardManual', function (data) { W.openPrayer(data.kind); });
+  W.on('prayerTap', function (data) {
+    var e = W.fardEntry(W.nowDay(), data.kind);
+    if (e) W.openEdit(e); else W.openPrayer(data.kind);
+  });
+  W.on('naflOpen', function (data) {
+    var p = W.NAFL_PRESETS.filter(function (x) { return x.key === data.key; })[0];
+    W.openNafl(p);
+  });
+  W.on('dhikrOpen', function (data) { W.openDhikr(W.int(data.i, 0)); });
+  W.on('quranOpen', function () { W.openQuran(); });
+  W.on('otherOpen', function () { W.openOther(); });
+  W.on('openQuick', function () { W.openQuickAdd(); });
+
+  W.on('editEntry', function (data) {
+    var e = W.state.entries.filter(function (x) { return x.id === data.id; })[0];
+    if (e) W.openEdit(e);
+  });
+
+  W.on('delEntry', function (data) {
+    var e = W.state.entries.filter(function (x) { return x.id === data.id; })[0];
+    if (!e) return;
+    W.confirm(W.t('confirmDelete'), W.entryName(e) + ' · ' + W.fmtDur(e.sec), function () {
+      var removed = W.removeEntry(e.id);
+      W._lastDeleted = removed;
+      W.toast(W.t('entryDeleted'), { act: 'undoDel', label: W.t('undo'), id: removed ? removed.id : '' });
+      W.render();
+    }, W.t('yesDelete'));
+  });
+
+  W.on('undoDel', function () {
+    if (W._lastDeleted) {
+      W.restoreEntry(W._lastDeleted);
+      W._lastDeleted = null;
+      W.toast(W.t('undone'));
+      W.render();
+    }
+  });
+
+  W.openQuickAdd = function () {
+    var hour = Math.floor(W.nowMin() / 60);
+    var next = hour < 5 ? 'fajr' : hour < 12 ? 'dhuhr' : hour < 15 ? 'asr' : hour < 18 ? 'maghrib' : 'isha';
+    W.openSheet({
+      title: W.t('quickAddTitle'), actions: false,
+      body: '<div class="stack" style="display:grid;gap:8px">' +
+        '<button class="btn primary block" type="button" data-act="fardAuto" data-kind="' + next + '">' + W.esc(W.t(next)) + ' · ' + (W.state.settings.pdef[next] || 0) + W.t('minutesShort') + '</button>' +
+        '<button class="btn block" type="button" data-act="quickDhikr">' + W.esc(W.t('subhan')) + ' · 100</button>' +
+        '<button class="btn block" type="button" data-act="quickQuran">' + W.esc(W.t('quran_full')) + ' · 2</button>' +
+        '<button class="btn block" type="button" data-act="naflOpen" data-key="qiyam">' + W.esc(W.t('qiyam')) + ' · 11</button>' +
+        '<button class="btn block" type="button" data-act="otherOpen">' + W.esc(W.t('addOther')) + '</button>' +
+        '<button class="btn ghost block" type="button" data-act="closeSheet">' + W.esc(W.t('close')) + '</button>' +
+        '</div>'
+    });
+  };
+
+  W.on('quickDhikr', function () {
+    W.closeSheet();
+    W.addEntry({ cat: 'dhikr', kind: 'dhikr', qty: 100, unit: 'rep', sec: 100 * W.dhikrSec(), method: 'auto', label: W.DHIKR_REF[0].ar, start: W.nextStart(), day: W.nowDay() });
+    W.toast(W.t('entryAdded'));
+    W.render();
+  });
+  W.on('quickQuran', function () {
+    W.closeSheet();
+    W.addEntry({ cat: 'quran', kind: 'quran', qty: 2, unit: 'page', sec: 2 * (W.state.settings.quranSec || 120), method: 'auto', label: W.t('quran_full'), start: W.nextStart(), day: W.nowDay() });
+    W.toast(W.t('entryAdded'));
+    W.render();
+  });
+})();
+
+/* ==== views2.js ==== */
+/* وِرد | WIRD — views: calendar + day report + comparisons */
+(function () {
+  'use strict';
+  var W = window.WIRD;
+
+  W.ui = W.ui || {};
+  if (!W.ui.calMonth) W.ui.calMonth = W.monthOf(W.nowDay());
+  if (!W.ui.selDay) W.ui.selDay = W.nowDay();
+  if (!W.ui.cmpMode) W.ui.cmpMode = 'day';
+  if (!W.ui.cmpA) W.ui.cmpA = W.nowDay();
+  if (!W.ui.cmpB) W.ui.cmpB = W.addDays(W.nowDay(), -1);
+
+  function levelOf(st) {
+    if (!st.count) return 0;
+    var g = st.goalSec || 3600;
+    var r = st.sec / g;
+    if (r < 0.25) return 1;
+    if (r < 0.6) return 2;
+    if (r < 1) return 3;
+    return 4;
+  }
+
+  /* ------------------------------------------------------------- calendar */
+  W.viewCalendar = function () {
+    var mk = W.ui.calMonth, today = W.nowDay();
+    var first = mk + '-01', days = W.daysInMonth(mk), ws = W.state.settings.weekStart == null ? 6 : W.state.settings.weekStart;
+    var lead = (W.dow(first) - ws + 7) % 7;
+    var cells = '';
+    for (var i = 0; i < lead; i++) cells += '<button class="cal-cell empty" tabindex="-1" aria-hidden="true"></button>';
+    for (var d = 1; d <= days; d++) {
+      var key = mk + '-' + W.pad(d), st = W.dayStats(key), future = key > today;
+      var lvl = levelOf(st);
+      cells += '<button class="cal-cell" type="button" data-act="pickDay" data-day="' + key + '"' +
+        ' data-level="' + lvl + '" data-has="' + (st.count ? 1 : 0) + '" data-today="' + (key === today ? 1 : 0) + '"' +
+        ' data-future="' + (future ? 1 : 0) + '" data-sel="' + (key === W.ui.selDay ? 1 : 0) + '"' +
+        ' aria-label="' + W.esc(W.fmtDay(key) + ' — ' + (st.count ? W.fmtPct(st.pct) : W.t('noRecords'))) + '">' + d + '</button>';
+    }
+    var dows = '';
+    for (var j = 0; j < 7; j++) dows += '<div class="cal-dow">' + W.esc(W.fmtWeekday((ws + j) % 7)) + '</div>';
+
+    var legend = '<div class="legend">' +
+      '<span><i style="background:var(--card2);border:1px solid var(--line)"></i>' + W.esc(W.t('legend_none')) + '</span>' +
+      '<span><i style="background:color-mix(in srgb, var(--green) 16%, var(--card2))"></i>' + W.esc(W.t('legend_low')) + '</span>' +
+      '<span><i style="background:color-mix(in srgb, var(--green) 34%, var(--card2))"></i>' + W.esc(W.t('legend_med')) + '</span>' +
+      '<span><i style="background:var(--green)"></i>' + W.esc(W.t('legend_high')) + '</span>' +
+      '<span><i style="border:2px solid var(--gold);background:transparent"></i>' + W.esc(W.t('legend_today')) + '</span>' +
+      '</div>';
+
+    var cal = '<div class="card">' +
+      '<div class="cal-head">' +
+      '<button class="icon-btn" type="button" data-act="calPrev" aria-label="prev">‹</button>' +
+      '<div class="m grow">' + W.esc(W.fmtMonth(mk)) + '</div>' +
+      '<button class="btn sm ghost" type="button" data-act="calToday">' + W.esc(W.t('today')) + '</button>' +
+      '<button class="icon-btn" type="button" data-act="calNext" aria-label="next">›</button>' +
+      '</div>' +
+      '<div class="cal-grid">' + dows + cells + '</div>' + legend + '</div>';
+
+    return cal + W.dayReportHTML(W.ui.selDay);
+  };
+
+  /* ----------------------------------------------------------- day report */
+  W.dayReportHTML = function (day) {
+    var st = W.dayStats(day), today = W.nowDay();
+    var avg = W.avgPrevDays(day, 7);
+    var diff = st.sec - avg;
+    var isFuture = day > today;
+    var fardRows = W.FARD.map(function (k) {
+      var e = W.fardEntry(day, k);
+      return '<div class="li"><span class="dot' + (e ? ' on' : '') + '"></span><div class="grow"><div class="name">' + W.esc(W.t(k)) + '</div>' +
+        '<div class="sub">' + (e ? W.fmtClock(e.start) + ' · ' + W.esc(W.t('recorded')) : W.esc(W.t('notRecorded'))) + '</div></div>' +
+        '<div class="end">' + (e ? '<span class="chip green">' + W.esc(W.fmtDur(e.sec)) + '</span>' + W.methodPill(e.method) : '') + '</div></div>';
+    }).join('');
+
+    var naflList = st.list.filter(function (e) { return e.cat === 'nafl'; });
+    var dhikrList = st.list.filter(function (e) { return e.cat === 'dhikr'; });
+    var quranList = st.list.filter(function (e) { return e.cat === 'quran'; });
+    var otherList = st.list.filter(function (e) { return e.cat === 'other'; });
+
+    function group(list, emptyText) {
+      if (!list.length) return '<div class="muted small">' + W.esc(emptyText) + '</div>';
+      return list.map(function (e) {
+        return '<div class="li"><div class="grow"><div class="name">' + W.esc(W.entryName(e)) + (W.entryQty(e) ? ' <span class="muted small">· ' + W.esc(W.entryQty(e)) + '</span>' : '') + '</div>' +
+          '<div class="sub">' + W.fmtClock(e.start) + (e.note ? ' · ' + W.esc(e.note) : '') + '</div></div>' +
+          '<div class="end"><span class="chip">' + W.esc(W.fmtDur(e.sec)) + '</span>' + W.methodPill(e.method) + '</div></div>';
+      }).join('');
+    }
+
+    var head = '<div class="sec">' + W.secHead(W.t('dailyReport') + ' · ' + W.fmtDay(day),
+      isFuture ? '<span class="chip">' + W.esc(W.t('futureDate')) + '</span>' : (day === today ? '<span class="chip gold">' + W.esc(W.t('incompleteDay')) + '</span>' : '')) +
+      '<div class="card">' +
+      '<div class="row" style="gap:14px;align-items:center">' +
+      '<div class="ring" style="width:96px;height:96px">' + W.ringSVG(st.pct, 96) +
+      '<div class="val"><div class="pct" style="font-size:19px">' + W.fmtPct(st.pct).replace('%', '') + '<small>%</small></div></div></div>' +
+      '<div class="grow"><div style="font-size:18px;font-weight:750">' + W.esc(W.fmtDur(st.sec)) + '</div>' +
+      '<div class="muted small">' + W.esc(W.t('pctOutOfDay')) + ' · ' + W.fmtPct(st.pct) + '</div>' +
+      '<div class="row wrap" style="gap:6px;margin-top:6px">' +
+      (st.goalHit ? '<span class="chip green">✓ ' + W.esc(W.t('goalReached')) + '</span>' : '<span class="chip">' + W.esc(W.t('goalNotReached')) + '</span>') +
+      (avg ? '<span class="chip ' + (diff > 0 ? 'green' : diff < 0 ? 'danger' : '') + '">' + W.esc(W.t('vsAverage')) + ': ' + (diff >= 0 ? '+' : '−') + W.esc(W.fmtDur(Math.abs(diff))) + '</span>' : '') +
+      '</div></div></div>' +
+      (isFuture ? '<div class="note" style="margin-top:10px">' + W.esc(W.t('futureDate')) + '</div>' : '') +
+      '</div></div>';
+
+    var kv = '<div class="sec">' + W.secHead(W.t('summary')) + '<div class="card">' +
+      W.kv(W.t('totalTime'), W.fmtDur(st.sec)) +
+      W.kv(W.t('pctOutOfDay'), W.fmtPct(st.pct)) +
+      W.kv(W.t('totalRakahs'), W.fmtNum(st.rakah)) +
+      W.kv(W.t('dhikrReps'), W.fmtNum(st.reps)) +
+      W.kv(W.t('quranPages'), W.fmtNum(st.pages)) +
+      W.kv(W.t('estimatedTotal'), W.fmtDur(st.est)) +
+      W.kv(W.t('manualTotal'), W.fmtDur(st.man)) +
+      W.kv(W.t('goalAchieved'), st.goalHit ? '✓ ' + W.fmtDur(st.sec) : W.fmtDur(st.sec) + ' / ' + W.fmtDur(st.goalSec)) +
+      W.kv(W.t('avgLast7'), avg ? W.fmtDur(avg) : '—') +
+      (st.overlaps ? '<div class="note" style="margin-top:8px">' + W.esc(W.t('overlapWarn')) + '</div>' : '') +
+      '</div></div>';
+
+    var groups = '<div class="sec">' + W.secHead(W.t('fardBreakdown')) + '<div class="card">' + fardRows + '</div></div>' +
+      '<div class="sec">' + W.secHead(W.t('naflBreakdown')) + '<div class="card">' + group(naflList, W.t('noRecords')) + '</div></div>' +
+      '<div class="sec">' + W.secHead(W.t('dhikr_full')) + '<div class="card">' + group(dhikrList, W.t('noRecords')) + '</div></div>' +
+      '<div class="sec">' + W.secHead(W.t('quran_full')) + '<div class="card">' + group(quranList, W.t('noRecords')) + '</div></div>' +
+      '<div class="sec">' + W.secHead(W.t('otherActs')) + '<div class="card">' + group(otherList, W.t('noRecords')) + '</div></div>';
+
+    var note = W.state.dayNotes[day] || '';
+    var noteCard = '<div class="sec">' + W.secHead(W.t('dayNote')) + '<div class="card">' +
+      '<textarea class="input" id="dayNote" placeholder="—">' + W.esc(note) + '</textarea>' +
+      '<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-act="saveDayNote" data-day="' + day + '">' + W.esc(W.t('saveNote')) + '</button></div>' +
+      '</div></div>';
+
+    var log = '<div class="sec">' + W.secHead(W.t('activityLog'), st.count ? st.count + ' ' + W.t('entries') : '') +
+      '<div class="card">' + W.timelineHTML(st.list) + '</div></div>';
+
+    return head + kv + groups + noteCard + log;
+  };
+
+  W.on('calPrev', function () { W.ui.calMonth = W.addMonths(W.ui.calMonth, -1); W.render(); });
+  W.on('calNext', function () { W.ui.calMonth = W.addMonths(W.ui.calMonth, 1); W.render(); });
+  W.on('calToday', function () { W.ui.calMonth = W.monthOf(W.nowDay()); W.ui.selDay = W.nowDay(); W.render(); });
+  W.on('pickDay', function (data) {
+    W.ui.selDay = data.day;
+    W.render();
+    var el = W.q('.cal-cell[data-sel="1"]');
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  W.on('saveDayNote', function (data) {
+    var v = W.val('dayNote') || '';
+    if (v.trim()) W.state.dayNotes[data.day] = v.trim(); else delete W.state.dayNotes[data.day];
+    W.save();
+    W.toast(W.t('noteSaved'));
+  });
+
+  /* ------------------------------------------------------------ comparison */
+  function rangeFor(mode, val) {
+    if (mode === 'day') return [val, val];
+    if (mode === 'week') return W.weekRange(val);
+    return W.monthRange(W.monthOf(val));
+  }
+
+  W.viewCompare = function () {
+    var mode = W.ui.cmpMode, today = W.nowDay();
+    var a = W.ui.cmpA > today ? today : W.ui.cmpA;
+    var b = W.ui.cmpB > today ? today : W.ui.cmpB;
+    var ra = rangeFor(mode, a), rb = rangeFor(mode, b);
+    var sa = W.rangeStats(ra[0], ra[1]), sb = W.rangeStats(rb[0], rb[1]);
+
+    var seg = '<div class="seg">' +
+      ['day', 'week', 'month'].map(function (m) {
+        var label = m === 'day' ? W.t('dayVsDay') : m === 'week' ? W.t('weekVsWeek') : W.t('monthVsMonth');
+        return '<button type="button" data-act="cmpMode" data-m="' + m + '" aria-pressed="' + (mode === m) + '">' + W.esc(label) + '</button>';
+      }).join('') + '</div>';
+
+    function inputFor(which, val) {
+      if (mode === 'month') return '<input class="input" type="month" value="' + W.monthOf(val) + '" max="' + W.monthOf(today) + '" data-onchange="cmpPick" data-which="' + which + '">';
+      return '<input class="input" type="date" value="' + val + '" max="' + today + '" data-onchange="cmpPick" data-which="' + which + '">';
+    }
+    function labelFor(r) {
+      if (mode === 'day') return W.fmtDay(r[0]);
+      if (mode === 'week') return W.fmtDayShort(r[0]) + ' — ' + W.fmtDayShort(r[1]);
+      return W.fmtMonth(W.monthOf(r[0]));
+    }
+
+    var pickers = '<div class="card" style="margin-top:12px"><div class="inline">' +
+      '<div class="field grow"><label>' + W.esc(W.t('first')) + '</label>' + inputFor('a', a) +
+      '<div class="hint">' + W.esc(labelFor(ra)) + '</div></div>' +
+      '<div class="field grow"><label>' + W.esc(W.t('second')) + '</label>' + inputFor('b', b) +
+      '<div class="hint">' + W.esc(labelFor(rb)) + '</div></div>' +
+      '</div></div>';
+
+    var rows = [
+      { k: 'totalDuration', a: sa.sec, b: sb.sec, fmt: W.fmtDur, sec: true },
+      { k: 'pct', a: sa.pct, b: sb.pct, fmt: W.fmtPct, sec: true, pp: true },
+      { k: 'prayerTime', a: sa.byCat.fard, b: sb.byCat.fard, fmt: W.fmtDur },
+      { k: 'naflTime', a: sa.byCat.nafl, b: sb.byCat.nafl, fmt: W.fmtDur },
+      { k: 'dhikrTime', a: sa.byCat.dhikr, b: sb.byCat.dhikr, fmt: W.fmtDur },
+      { k: 'quranTime', a: sa.byCat.quran, b: sb.byCat.quran, fmt: W.fmtDur },
+      { k: 'other', a: sa.byCat.other, b: sb.byCat.other, fmt: W.fmtDur },
+      { k: 'rakahCount', a: sa.rakah, b: sb.rakah, fmt: W.fmtNum },
+      { k: 'repCount', a: sa.reps, b: sb.reps, fmt: W.fmtNum },
+      { k: 'pageCount', a: sa.pages, b: sb.pages, fmt: W.fmtNum },
+      { k: 'goalDays', a: sa.goalDays, b: sb.goalDays, fmt: function (v) { return v + ' / ' + sa.days; } }
+    ];
+
+    var tbl = '<div class="card" style="margin-top:12px"><table class="compare-tbl"><thead><tr>' +
+      '<th>' + W.esc(W.t('metric')) + '</th><th class="num">' + W.esc(W.t('first')) + '</th><th class="num">' + W.esc(W.t('second')) + '</th><th class="num">' + W.esc(W.t('change')) + '</th>' +
+      '</tr></thead><tbody>' + rows.map(function (r) {
+        var d = r.a - r.b;
+        var chg;
+        if (r.pp) chg = (d >= 0 ? '+' : '−') + Math.abs(Math.round(d * 10) / 10) + ' pp';
+        else if (r.b > 0) chg = (d >= 0 ? '+' : '−') + Math.abs(Math.round(d / r.b * 100)) + '%';
+        else chg = d > 0 ? '+100%' : '—';
+        var cls = Math.abs(d) < 0.001 ? 'flat' : d > 0 ? 'up' : 'down';
+        return '<tr><td>' + W.esc(W.t(r.k)) + '</td><td class="num">' + r.fmt(r.a) + '</td><td class="num">' + r.fmt(r.b) + '</td>' +
+          '<td class="num ' + cls + '">' + W.esc(chg) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    var bars = '<div class="card" style="margin-top:12px">' +
+      '<div class="row small" style="justify-content:space-between"><span class="muted">' + W.esc(W.t('first')) + '</span><b class="mono">' + W.fmtPct(sa.pct) + '</b></div>' +
+      '<div class="bar" style="margin:6px 0 12px"><i style="width:' + Math.min(100, sa.pct * 4) + '%"></i></div>' +
+      '<div class="row small" style="justify-content:space-between"><span class="muted">' + W.esc(W.t('second')) + '</span><b class="mono">' + W.fmtPct(sb.pct) + '</b></div>' +
+      '<div class="bar gold" style="margin-top:6px"><i style="width:' + Math.min(100, sb.pct * 4) + '%"></i></div>' +
+      '<p class="hint" style="margin-top:10px">' + W.esc(W.t('noFuture')) + '</p></div>';
+
+    return seg + pickers + tbl + bars;
+  };
+
+  W.on('cmpMode', function (data) {
+    W.ui.cmpMode = data.m;
+    var today = W.nowDay();
+    if (data.m === 'week') { W.ui.cmpA = W.weekStartOf(today); W.ui.cmpB = W.weekStartOf(W.addDays(today, -7)); }
+    if (data.m === 'month') { W.ui.cmpA = W.monthOf(today) + '-01'; W.ui.cmpB = W.addMonths(W.monthOf(today), -1) + '-01'; }
+    if (data.m === 'day') { W.ui.cmpA = today; W.ui.cmpB = W.addDays(today, -1); }
+    W.render();
+  });
+
+  W.on('cmpPick', function (data, el) {
+    var which = el.getAttribute('data-which');
+    var v = data.value;
+    if (!v) return;
+    if (W.ui.cmpMode === 'month') v = v + '-01';
+    if (W.ui.cmpMode === 'week') v = W.weekStartOf(v);
+    if (v > W.nowDay()) v = W.nowDay();
+    if (which === 'a') W.ui.cmpA = v; else W.ui.cmpB = v;
+    W.render();
+  });
+})();
+
+/* ==== views3.js ==== */
+/* وِرد | WIRD — views: more, analytics, reports, search */
+(function () {
+  'use strict';
+  var W = window.WIRD;
+  W.ui = W.ui || {};
+  if (!W.ui.sub) W.ui.sub = '';
+  if (!W.ui.repMode) W.ui.repMode = 'week';
+  if (!W.ui.repFrom) W.ui.repFrom = W.weekStartOf(W.nowDay());
+  if (!W.ui.repTo) W.ui.repTo = W.nowDay();
+  if (!W.ui.q) W.ui.q = '';
+  if (!W.ui.qcat) W.ui.qcat = 'all';
+
+  /* ---------------------------------------------------------------- more */
+  W.viewMore = function () {
+    var items = [
+      { sub: 'analytics', icon: '📊', label: W.t('analytics') },
+      { sub: 'reports', icon: '📄', label: W.t('reports') },
+      { sub: 'search', icon: '🔎', label: W.t('searchHistory') },
+      { sub: 'settings', icon: '⚙️', label: W.t('settings') },
+      { sub: 'backup', icon: '💾', label: W.t('backup') },
+      { sub: 'about', icon: 'ℹ️', label: W.t('about') }
+    ];
+    var list = '<div class="card"><div class="stack" style="display:grid;gap:2px">' + items.map(function (i) {
+      return '<button class="li" type="button" style="width:100%;text-align:start;background:none;border-top:1px solid var(--line);padding:14px 0" data-act="openSub" data-sub="' + i.sub + '">' +
+        '<span style="font-size:18px">' + i.icon + '</span><div class="grow"><div class="name">' + W.esc(i.label) + '</div></div><span class="muted">›</span></button>';
+    }).join('') + '</div></div>';
+    var stat = '<div class="card" style="margin-top:12px">' +
+      W.kv(W.t('totalTime'), W.esc(W.fmtDur(W.rangeStats('2000-01-01', W.nowDay()).sec))) +
+      W.kv(W.t('activeDays'), W.rangeStats('2000-01-01', W.nowDay()).activeDays + '') +
+      W.kv(W.t('streak'), W.streakDays() + '') +
+      W.kv(W.t('savedLocally'), W.storageOk ? '✓ ' + W.esc(W.t('storageOk')) : '⚠') +
+      '</div>';
+    return '<div class="sec">' + W.secHead(W.t('more')) + list + stat + '</div>';
+  };
+
+  W.on('openSub', function (data) { W.ui.sub = data.sub; W.render(); window.scrollTo(0, 0); });
+  W.on('backSub', function () { W.ui.sub = ''; W.render(); });
+
+  W.subHeader = function (title) {
+    return '<div class="row" style="margin-bottom:12px"><button class="icon-btn" type="button" data-act="backSub" aria-label="' + W.esc(W.t('back')) + '">→</button>' +
+      '<h1 style="font-size:19px">' + W.esc(title) + '</h1></div>';
+  };
+
+  /* ----------------------------------------------------------- analytics */
+  W.viewAnalytics = function () {
+    var today = W.nowDay(), from = W.addDays(today, -13);
+    var r = W.rangeStats(from, today);
+    var vals = r.perDay.map(function (d) { return d.sec / 60; });
+    var labels = r.perDay.map(function (d) { return W.fmtDayShort(d.day); });
+    var goalMin = W.state.settings.goal || 0;
+    var all = W.rangeStats('2000-01-01', today);
+    var best = r.perDay.slice().sort(function (a, b) { return b.sec - a.sec; })[0];
+
+    var bars = '<div class="card">' +
+      '<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>' + W.esc(W.t('last14')) + '</b><span class="muted small">' + W.esc(W.t('goal')) + ' ' + goalMin + W.t('minutesShort') + '</span></div>' +
+      W.barsSVG(vals, labels, goalMin) +
+      '<div class="chart-lbl"><span>' + W.esc(labels[0] || '') + '</span><span>' + W.esc(labels[labels.length - 1] || '') + '</span></div>' +
+      '</div>';
+
+    var parts = [
+      { k: 'fard', v: r.byCat.fard }, { k: 'nafl', v: r.byCat.nafl }, { k: 'dhikr', v: r.byCat.dhikr },
+      { k: 'quran', v: r.byCat.quran }, { k: 'other', v: r.byCat.other }
+    ];
+    var donut = '<div class="card" style="margin-top:12px"><div class="donut">' + W.donutSVG(parts.map(function (p) { return { value: p.v }; })) +
+      '<div class="dl">' + parts.map(function (p, i) {
+        var colors = ['var(--gold)', 'var(--green)', 'var(--green2)', 'var(--line2)', 'var(--ink3)'];
+        return '<div class="dr"><i style="width:8px;height:8px;border-radius:2px;background:' + colors[i] + ';display:inline-block"></i>' +
+          W.esc(W.t(p.k)) + '<b>' + W.esc(W.fmtDur(p.v)) + '</b></div>';
+      }).join('') + '</div></div></div>';
+
+    var stats = '<div class="grid2" style="margin-top:12px">' +
+      W.stat(W.t('avgDaily'), W.fmtDur(r.avgSec)) +
+      W.stat(W.t('streak'), W.streakDays() + '', W.t('days')) +
+      W.stat(W.t('bestDay'), best ? W.fmtDayShort(best.day) : '—', best ? W.fmtDur(best.sec) : '') +
+      W.stat(W.t('activeDays'), all.activeDays + '') +
+      '</div>';
+
+    var recs = W.recommendations().items;
+    var recCard = '<div class="sec">' + W.secHead(W.t('recommendations')) + '<div class="card"><div class="stack">' +
+      recs.map(function (x) { return '<div class="row" style="align-items:flex-start;gap:8px"><span style="color:var(--gold)">✦</span><span class="small">' + W.esc(x.text) + '</span></div>'; }).join('') +
+      '</div></div></div>';
+
+    return W.subHeader(W.t('analytics')) + bars + donut + stats + recCard;
+  };
+
+  /* ------------------------------------------------------------- reports */
+  function reportRange() {
+    var m = W.ui.repMode, today = W.nowDay();
+    if (m === 'day') return [W.ui.repFrom, W.ui.repFrom];
+    if (m === 'week') { var w = W.weekRange(W.ui.repFrom); return w; }
+    if (m === 'month') return W.monthRange(W.monthOf(W.ui.repFrom));
+    var a = W.ui.repFrom <= W.ui.repTo ? W.ui.repFrom : W.ui.repTo;
+    var b = W.ui.repFrom <= W.ui.repTo ? W.ui.repTo : W.ui.repFrom;
+    if (b > today) b = today;
+    return [a, b];
+  }
+
+  W.reportHTML = function () {
+    var rng = reportRange();
+    var st = W.rangeStats(rng[0], rng[1]);
+    var title = W.t('reportTitle');
+    var head = '<div class="card">' +
+      '<div class="row" style="justify-content:space-between"><div><h2 style="font-size:18px">' + W.esc(title) + '</h2>' +
+      '<div class="muted small">' + W.esc(W.t('reportPeriod')) + ': ' + W.esc(W.fmtDayShort(rng[0])) + ' — ' + W.esc(W.fmtDayShort(rng[1])) + '</div></div>' +
+      '<div class="brand-mark" style="width:38px;height:38px">و</div></div>' +
+      '<div class="muted small" style="margin-top:6px">' + W.esc(W.t('generatedOn')) + ': ' + W.esc(W.fmtDay(W.nowDay())) + '</div>' +
+      '</div>';
+    var sum = '<div class="card" style="margin-top:10px">' +
+      W.kv(W.t('totalTime'), W.fmtDur(st.sec)) +
+      W.kv(W.t('pct'), W.fmtPct(st.pct)) +
+      W.kv(W.t('avgDaily'), W.fmtDur(st.avgSec)) +
+      W.kv(W.t('fard'), W.fmtDur(st.byCat.fard)) +
+      W.kv(W.t('nafl'), W.fmtDur(st.byCat.nafl)) +
+      W.kv(W.t('dhikr'), W.fmtDur(st.byCat.dhikr)) +
+      W.kv(W.t('quran'), W.fmtDur(st.byCat.quran)) +
+      W.kv(W.t('other'), W.fmtDur(st.byCat.other)) +
+      W.kv(W.t('rakahCount'), W.fmtNum(st.rakah)) +
+      W.kv(W.t('repCount'), W.fmtNum(st.reps)) +
+      W.kv(W.t('pageCount'), W.fmtNum(st.pages)) +
+      W.kv(W.t('goalDays'), st.goalDays + ' / ' + st.days) +
+      W.kv(W.t('estimatedTotal'), W.fmtDur(st.est)) +
+      W.kv(W.t('manualTotal'), W.fmtDur(st.man)) +
+      '</div>';
+    var rows = st.perDay.filter(function (d) { return d.count; }).map(function (d) {
+      return '<tr><td>' + W.esc(W.fmtDayShort(d.day)) + '</td><td class="num">' + W.fmtDur(d.sec) + '</td><td class="num">' + W.fmtPct(d.pct) + '</td>' +
+        '<td class="num">' + W.fmtNum(d.rakah) + '</td><td class="num">' + W.fmtNum(d.reps) + '</td><td class="num">' + W.fmtNum(d.pages) + '</td>' +
+        '<td class="num">' + (d.goalHit ? '✓' : '—') + '</td></tr>';
+    }).join('');
+    var detail = '<div class="card" style="margin-top:10px"><div class="sec-head"><h2>' + W.esc(W.t('dailyDetail')) + '</h2></div>' +
+      (rows ? '<table class="compare-tbl"><thead><tr><th>' + W.esc(W.t('day')) + '</th><th class="num">' + W.esc(W.t('duration')) + '</th><th class="num">%</th><th class="num">' + W.esc(W.t('rakahs')) + '</th><th class="num">' + W.esc(W.t('reps')) + '</th><th class="num">' + W.esc(W.t('pages')) + '</th><th class="num">' + W.esc(W.t('goal')) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : W.empty('📄', W.t('noData'))) +
+      '</div>';
+    var foot = '<p class="footer-note">' + W.esc(W.t('aboutCalc')) + '</p>';
+    return head + sum + detail + foot;
+  };
+
+  W.viewReports = function () {
+    var seg = '<div class="seg">' +
+      ['day', 'week', 'month', 'custom'].map(function (m) {
+        var lbl = m === 'day' ? W.t('rangeDay') : m === 'week' ? W.t('rangeWeek') : m === 'month' ? W.t('rangeMonth') : W.t('rangeCustom');
+        return '<button type="button" data-act="repMode" data-m="' + m + '" aria-pressed="' + (W.ui.repMode === m) + '">' + W.esc(lbl) + '</button>';
+      }).join('') + '</div>';
+    var today = W.nowDay();
+    var inputs = '<div class="inline" style="margin-top:10px">' +
+      '<div class="field grow"><label>' + W.esc(W.t('from')) + '</label><input class="input" type="date" value="' + W.ui.repFrom + '" max="' + today + '" data-onchange="repPick" data-which="from"></div>' +
+      (W.ui.repMode === 'custom' ? '<div class="field grow"><label>' + W.esc(W.t('to')) + '</label><input class="input" type="date" value="' + W.ui.repTo + '" max="' + today + '" data-onchange="repPick" data-which="to"></div>' : '') +
+      '</div>';
+    return W.subHeader(W.t('reports')) + '<div class="card no-print">' + seg + inputs +
+      '<div class="row" style="margin-top:12px"><button class="btn primary block" type="button" data-act="doPrint">' + W.esc(W.t('printPdf')) + '</button></div>' +
+      '<p class="hint" style="margin-top:8px">' + W.esc(W.lang === 'ar' ? 'من نافذة الطباعة اختر «حفظ كـ PDF».' : 'Choose “Save as PDF” in the print dialog.') + '</p>' +
+      '</div><div style="margin-top:12px">' + W.reportHTML() + '</div>';
+  };
+
+  W.on('repMode', function (data) {
+    W.ui.repMode = data.m;
+    var today = W.nowDay();
+    if (data.m === 'week') W.ui.repFrom = W.weekStartOf(today);
+    if (data.m === 'month') W.ui.repFrom = today;
+    if (data.m === 'day') W.ui.repFrom = today;
+    W.render();
+  });
+  W.on('repPick', function (data, el) {
+    var which = el.getAttribute('data-which');
+    if (!data.value) return;
+    if (which === 'from') W.ui.repFrom = data.value; else W.ui.repTo = data.value;
+    W.render();
+  });
+  W.on('doPrint', function () {
+    try { window.print(); } catch (e) { W.toast(W.t('printPdf')); }
+  });
+
+  /* -------------------------------------------------------------- search */
+  W.viewSearch = function () {
+    var q = (W.ui.q || '').trim().toLowerCase();
+    var cat = W.ui.qcat || 'all';
+    var list = W.state.entries.slice().filter(function (e) {
+      if (cat !== 'all' && e.cat !== cat) return false;
+      if (!q) return true;
+      var hay = [W.entryName(e), e.note || '', e.day, W.entryQty(e)].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    }).sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : b.start - a.start; });
+
+    var cats = ['all'].concat(['fard', 'nafl', 'dhikr', 'quran', 'other']);
+    var chips = '<div class="picks" style="margin-top:10px">' + cats.map(function (c) {
+      return '<button type="button" class="pick" data-act="qcat" data-c="' + c + '" aria-pressed="' + (cat === c) + '">' + W.esc(c === 'all' ? W.t('total') : W.t(c)) + '</button>';
+    }).join('') + '</div>';
+
+    var grouped = {};
+    list.slice(0, 200).forEach(function (e) { (grouped[e.day] = grouped[e.day] || []).push(e); });
+    var body = Object.keys(grouped).sort().reverse().map(function (day) {
+      var st = W.dayStats(day);
+      return '<div class="sec">' + W.secHead(W.fmtDay(day), W.fmtDur(st.sec) + ' · ' + W.fmtPct(st.pct)) +
+        '<div class="card">' + grouped[day].map(function (e) {
+          return '<div class="li"><span class="dot on"></span><div class="grow"><div class="name">' + W.esc(W.entryName(e)) + '</div>' +
+            '<div class="sub">' + W.fmtClock(e.start) + ' · ' + W.esc(W.fmtDur(e.sec)) + (e.note ? ' · ' + W.esc(e.note) : '') + '</div></div>' +
+            '<div class="end">' + W.methodPill(e.method) +
+            '<button class="icon-btn" type="button" data-act="editEntry" data-id="' + e.id + '">✎</button>' +
+            '<button class="icon-btn" type="button" data-act="delEntry" data-id="' + e.id + '">✕</button></div></div>';
+        }).join('') + '</div></div>';
+    }).join('');
+
+    return W.subHeader(W.t('searchHistory')) +
+      '<div class="card"><div class="search-box"><input class="input" id="q" type="search" value="' + W.esc(W.ui.q) + '" placeholder="' + W.esc(W.t('search')) + '" data-oninput="qtype" autocomplete="off">' +
+      '<button class="btn" type="button" data-act="qclear">' + W.esc(W.t('clear')) + '</button></div>' + chips +
+      '<div class="muted small" style="margin-top:8px">' + list.length + ' ' + W.esc(W.t('results')) + '</div></div>' +
+      (list.length ? body : W.empty('🔎', W.t('noResults')));
+  };
+
+  W.on('qtype', function (data) {
+    W.ui.q = data.value;
+    var host = W.q('#searchResults');
+    W.renderKeepScroll();
+  });
+  W.on('qcat', function (data) { W.ui.qcat = data.c; W.render(); });
+  W.on('qclear', function () { W.ui.q = ''; W.ui.qcat = 'all'; W.render(); });
+})();
+
+/* ==== views4.js ==== */
+/* وِرد | WIRD — views: settings, backup, about, onboarding */
+(function () {
+  'use strict';
+  var W = window.WIRD;
+
+  var TZ_FALLBACK = ['Africa/Cairo', 'Africa/Alexandria', 'Africa/Riyadh', 'Asia/Dubai', 'Asia/Amman', 'Asia/Beirut', 'Asia/Kuwait', 'Asia/Qatar', 'Africa/Casablanca', 'Africa/Tunis', 'Africa/Algiers', 'Europe/London', 'Europe/Paris', 'America/New_York', 'UTC'];
+
+  function tzOptions(sel) {
+    var list = TZ_FALLBACK;
+    try { if (Intl.supportedValuesOf) list = Intl.supportedValuesOf('timeZone'); } catch (e) { }
+    if (list.indexOf(sel) < 0) list = [sel].concat(list);
+    return list.map(function (z) { return '<option value="' + z + '"' + (z === sel ? ' selected' : '') + '>' + z + '</option>'; }).join('');
+  }
+
+  function numField(id, label, val, step, min, max) {
+    return '<div class="field grow"><label>' + W.esc(label) + '</label>' +
+      '<input class="input" id="' + id + '" type="number" inputmode="numeric" value="' + val + '" step="' + (step || 1) + '" min="' + (min == null ? 0 : min) + '" max="' + (max == null ? 9999 : max) + '"></div>';
+  }
+
+  /* ------------------------------------------------------------- settings */
+  W.viewSettings = function () {
+    var s = W.state.settings;
+    var segLang = '<div class="seg">' +
+      '<button type="button" data-act="setLang" data-v="ar" aria-pressed="' + (s.lang === 'ar') + '">العربية</button>' +
+      '<button type="button" data-act="setLang" data-v="en" aria-pressed="' + (s.lang === 'en') + '">English</button></div>';
+    var segTheme = '<div class="seg">' +
+      ['auto', 'dark', 'light'].map(function (m) {
+        return '<button type="button" data-act="setTheme" data-v="' + m + '" aria-pressed="' + (s.theme === m) + '">' + W.esc(W.t('theme' + m.charAt(0).toUpperCase() + m.slice(1))) + '</button>';
+      }).join('') + '</div>';
+
+    var prayers = W.FARD.map(function (k) { return numField('pd_' + k, W.t(k), s.pdef[k], 1, 1, 120); }).join('');
+    var weekOpts = [6, 0, 1, 2, 3, 4, 5].map(function (i) {
+      return '<option value="' + i + '"' + (Number(s.weekStart) === i ? ' selected' : '') + '>' + W.fmtWeekday(i) + '</option>';
+    }).join('');
+
+    return W.subHeader(W.t('settingsTitle')) +
+      '<div class="card"><div class="field"><label>' + W.esc(W.t('language')) + '</label>' + segLang + '</div>' +
+      '<div class="field" style="margin-top:12px"><label>' + W.esc(W.t('theme')) + '</label>' + segTheme + '</div></div>' +
+
+      '<div class="card" style="margin-top:12px">' +
+      '<div class="inline">' + numField('sGoal', W.t('goalMinutes'), s.goal, 5, 0, 1440) +
+      '<div class="field grow"><label>' + W.esc(W.t('weekStart')) + '</label><select class="input" id="sWeek">' + weekOpts + '</select></div></div>' +
+      '<div class="field" style="margin-top:12px"><label>' + W.esc(W.t('timezone')) + '</label><select class="input" id="sTz">' + tzOptions(s.tz) + '</select>' +
+      '<div class="hint">' + W.esc(W.lang === 'ar' ? 'توقيت الجهاز الحالي: ' : 'Device time zone: ') + W.esc((function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return '—'; } })()) + '</div></div>' +
+      '</div>' +
+
+      '<div class="card" style="margin-top:12px"><div class="sec-head"><h2>' + W.esc(W.t('prayerDefaults')) + '</h2></div>' +
+      '<div class="inline">' + prayers.slice(0) + '</div></div>' +
+
+      '<div class="card" style="margin-top:12px"><div class="sec-head"><h2>' + W.esc(W.t('rakahDuration')) + '</h2></div>' +
+      '<div class="inline">' + numField('sRakah', W.t('rakahDuration'), s.rakahSec, 10, 10, 600) + numField('sQuran', W.t('quranPageAvg'), Math.round(s.quranSec / 60 * 10) / 10, 0.5, 0.5, 60) + '</div></div>' +
+
+      '<div class="card" style="margin-top:12px"><div class="sec-head"><h2>' + W.esc(W.t('dhikrAvg')) + '</h2><span class="muted small">' + W.dhikrSec() + ' s</span></div>' +
+      '<div class="inline">' + numField('sDhikr', W.t('dhikrAvg'), W.dhikrSec(), 0.1, 0.5, 60) +
+      '<div class="field" style="justify-content:flex-end"><button class="btn sm" type="button" data-act="resetDhikrAvg">' + W.esc(W.t('dhikrResetAvg')) + '</button></div></div>' +
+      '<p class="hint" style="margin-top:8px">' + W.esc(W.t('dhikrAvgNote', { n: W.DHIKR_STATS.count, s: W.DHIKR_STATS.short, m: W.DHIKR_STATS.medium, l: W.DHIKR_STATS.long, t: W.DHIKR_STATS.sum, avg: W.DHIKR_AVG })) + '</p>' +
+      '<details style="margin-top:10px"><summary class="link-btn">' + W.esc(W.t('dhikrRefTitle')) + ' (' + W.DHIKR_STATS.count + ')</summary>' +
+      '<table class="compare-tbl" style="margin-top:8px"><thead><tr><th>' + W.esc(W.t('name')) + '</th><th class="num">' + W.esc(W.t('dhikrLetters')) + '</th><th class="num">' + W.esc(W.t('seconds')) + '</th></tr></thead><tbody>' +
+      W.DHIKR_REF.map(function (x) { return '<tr><td style="font-size:12px">' + W.esc(x.ar) + '</td><td class="num">' + x.letters + '</td><td class="num">' + x.sec + '</td></tr>'; }).join('') +
+      '</tbody></table></details></div>' +
+
+      '<div class="row" style="margin-top:14px"><button class="btn primary block" type="button" data-act="saveSettings">' + W.esc(W.t('save')) + '</button></div>' +
+      '<p class="hint" style="margin-top:8px">' + W.esc(W.t('aboutCalc')) + '</p>';
+  };
+
+  W.on('setLang', function (data) {
+    W.state.settings.lang = data.v; W.lang = data.v; W.save(); W.applyChrome(); W.render();
+  });
+  W.on('setTheme', function (data) {
+    W.state.settings.theme = data.v; W.save(); W.applyChrome(); W.render();
+  });
+  W.on('resetDhikrAvg', function () {
+    W.state.settings.dhikrSec = null;
+    W.save();
+    W.toast(W.t('dhikrResetAvg') + ': ' + W.DHIKR_AVG + ' s');
+    W.render();
+  });
+  W.on('saveSettings', function () {
+    var s = W.state.settings;
+    s.goal = Math.max(0, W.int(W.val('sGoal'), 60));
+    s.rakahSec = Math.max(10, W.int(W.val('sRakah'), 120));
+    s.quranSec = Math.max(30, Math.round(W.num(W.val('sQuran'), 2) * 60));
+    s.weekStart = W.int(W.val('sWeek'), 6);
+    s.tz = W.val('sTz') || s.tz;
+    W.FARD.forEach(function (k) { s.pdef[k] = Math.max(1, W.int(W.val('pd_' + k), s.pdef[k])); });
+    s.dhikrSec = Math.max(0.5, Math.round(W.num(W.val('sDhikr'), W.dhikrSec()) * 10) / 10);
+    W.save();
+    W.toast(W.t('save'));
+    W.render();
+  });
+
+  /* --------------------------------------------------------------- backup */
+  W.viewBackup = function () {
+    var json = JSON.stringify(W.state);
+    var size = new Blob([json]).size;
+    return W.subHeader(W.t('backupTitle')) +
+      '<div class="card"><div class="sec-head"><h2>' + W.esc(W.t('exportData')) + '</h2><span class="muted small">' + (size / 1024).toFixed(1) + ' KB</span></div>' +
+      '<p class="hint">' + W.esc(W.t('exportHint')) + '</p>' +
+      '<div class="row" style="margin-top:10px;gap:8px">' +
+      '<button class="btn primary" type="button" data-act="exportFile">' + W.esc(W.t('exportData')) + '</button>' +
+      '<button class="btn" type="button" data-act="copyJson">' + W.esc(W.t('copy')) + '</button></div>' +
+      '<textarea class="input" id="expJson" style="margin-top:10px;font-size:11px;direction:ltr" readonly>' + W.esc(json.slice(0, 4000)) + (json.length > 4000 ? '\n…' : '') + '</textarea>' +
+      '</div>' +
+
+      '<div class="card" style="margin-top:12px"><div class="sec-head"><h2>' + W.esc(W.t('importData')) + '</h2></div>' +
+      '<p class="hint">' + W.esc(W.t('importHint')) + '</p>' +
+      '<input class="input" type="file" accept="application/json,.json" id="impFile" style="margin-top:8px" data-onchange="pickImportFile">' +
+      '<textarea class="input" id="impJson" placeholder="' + W.esc(W.t('pasteHere')) + '" style="margin-top:8px;direction:ltr;font-size:11px"></textarea>' +
+      '<button class="btn danger block" type="button" data-act="doImport" style="margin-top:10px">' + W.esc(W.t('importReplace')) + '</button>' +
+      '</div>' +
+
+      '<div class="card" style="margin-top:12px"><div class="sec-head"><h2>' + W.esc(W.t('dangerZone')) + '</h2></div>' +
+      '<p class="hint">' + W.esc(W.t('deleteAllHint')) + '</p>' +
+      '<button class="btn danger block" type="button" data-act="deleteAll" style="margin-top:10px">' + W.esc(W.t('deleteAll')) + '</button>' +
+      '</div>';
+  };
+
+  W.on('exportFile', function () {
+    var json = JSON.stringify(W.state, null, 1);
+    try {
+      var blob = new Blob([json], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'wird-backup-' + W.nowDay() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      W.toast(W.t('exportData'));
+    } catch (e) {
+      W.toast(W.t('storageWarn'));
+    }
+  });
+
+  W.on('copyJson', function () {
+    var json = JSON.stringify(W.state);
+    function fallback() {
+      var ta = W.q('#expJson');
+      if (ta) { ta.value = json; ta.removeAttribute('readonly'); ta.select(); }
+      W.toast(W.t('copy'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(function () { W.toast(W.t('copied')); }, fallback);
+    } else fallback();
+  });
+
+  W.on('pickImportFile', function (data, el) {
+    var f = el.files && el.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var ta = W.q('#impJson');
+      if (ta) ta.value = String(fr.result || '');
+      W.toast(W.t('importData') + ': ' + f.name);
+    };
+    fr.readAsText(f);
+  });
+
+  W.on('doImport', function () {
+    var raw = W.val('impJson');
+    var data = null;
+    try { data = JSON.parse(raw); } catch (e) { data = null; }
+    if (!data || !Array.isArray(data.entries)) { W.toast(W.t('importFail')); return; }
+    W.confirm(W.t('importReplace'), W.t('importHint'), function () {
+      var st = W.defaultState();
+      st.settings = Object.assign(st.settings, data.settings || {});
+      st.settings.pdef = Object.assign(W.defaultSettings().pdef, (data.settings || {}).pdef || {});
+      st.entries = data.entries.map(function (e) { return Object.assign({ id: W.uid(), cat: 'other', kind: 'other', qty: null, unit: null, label: '', note: '', method: 'auto' }, e); });
+      st.dayNotes = data.dayNotes || {};
+      st.onboarded = true;
+      W.state = st;
+      W.lang = st.settings.lang || 'ar';
+      W.save();
+      W.applyChrome();
+      W.ui.sub = '';
+      W.toast(W.t('importDone'));
+      W.render();
+    }, W.t('importReplace'));
+  });
+
+  W.on('deleteAll', function () {
+    W.confirm(W.t('deleteAll'), W.t('deleteAllHint'), function () {
+      W.reset();
+      W.state.onboarded = true;
+      W.save();
+      W.ui.sub = '';
+      W.toast(W.t('deletedAll'));
+      W.render();
+    }, W.t('yesDelete'));
+  });
+
+  /* ---------------------------------------------------------------- about */
+  W.viewAbout = function () {
+    return W.subHeader(W.t('about')) +
+      '<div class="card"><div class="row" style="gap:12px"><div class="brand-mark" style="width:46px;height:46px;font-size:22px">و</div>' +
+      '<div><div style="font-weight:750;font-size:17px">' + W.esc(W.t('app')) + ' · WIRD</div><div class="muted small">' + W.esc(W.t('appSub')) + '</div></div></div>' +
+      '<p class="small" style="margin-top:12px">' + W.esc(W.t('aboutText')) + '</p>' +
+      '<div class="hr"></div>' +
+      '<p class="small">' + W.esc(W.t('aboutCalc')) + '</p>' +
+      '<div class="hr"></div>' +
+      W.kv(W.t('savedLocally'), W.storageOk ? '✓' : '⚠ ' + W.esc(W.t('storageWarn'))) +
+      W.kv(W.t('entries'), String(W.state.entries.length)) +
+      W.kv(W.t('timezone'), W.esc(W.tz())) +
+      W.kv('v1.0.0', W.esc(W.nowDay())) +
+      '</div>';
+  };
+
+  /* ------------------------------------------------------------ onboarding */
+  W.openOnboarding = function () {
+    var s = W.state.settings;
+    W.openSheet({
+      title: W.t('firstRun'), sub: W.t('firstRunSub'), confirmAct: 'finishOnboarding', confirmLabel: W.t('start'), actions: true,
+      body: '<div class="field"><label>' + W.esc(W.t('language')) + '</label><div class="seg">' +
+        '<button type="button" data-act="setLang" data-v="ar" aria-pressed="' + (s.lang === 'ar') + '">العربية</button>' +
+        '<button type="button" data-act="setLang" data-v="en" aria-pressed="' + (s.lang === 'en') + '">English</button></div></div>' +
+        '<div class="field"><label>' + W.esc(W.t('theme')) + '</label><div class="seg">' +
+        ['auto', 'dark', 'light'].map(function (m) {
+          return '<button type="button" data-act="setTheme" data-v="' + m + '" aria-pressed="' + (s.theme === m) + '">' + W.esc(W.t('theme' + m.charAt(0).toUpperCase() + m.slice(1))) + '</button>';
+        }).join('') + '</div></div>' +
+        '<div class="field"><label>' + W.esc(W.t('goalMinutes')) + '</label><input class="input" id="obGoal" type="number" inputmode="numeric" value="' + s.goal + '" min="0" max="1440"></div>' +
+        '<p class="hint">' + W.esc(W.t('aboutCalc')) + '</p>'
+    });
+  };
+
+  W.on('finishOnboarding', function () {
+    var g = W.int(W.val('obGoal'), 60);
+    W.state.settings.goal = Math.max(0, g);
+    W.state.onboarded = true;
+    W.save();
+    W.closeSheet();
+    W.render();
+  });
+})();
+
+/* ==== app.js ==== */
+/* وِرد | WIRD — app shell: chrome, routing, render loop */
+(function () {
+  'use strict';
+  var W = window.WIRD;
+
+  W.ui = W.ui || {};
+  W.ui.tab = W.ui.tab || 'today';
+
+  var TABS = [
+    { id: 'today', icon: '◎', key: 'tab_today' },
+    { id: 'record', icon: '✚', key: 'tab_record' },
+    { id: 'calendar', icon: '▦', key: 'tab_calendar' },
+    { id: 'compare', icon: '⇄', key: 'tab_compare' },
+    { id: 'more', icon: '⋯', key: 'tab_more' }
+  ];
+
+  W.applyChrome = function () {
+    var s = W.state.settings;
+    W.lang = s.lang || 'ar';
+    var theme = s.theme || 'auto';
+    if (theme === 'auto') {
+      var dark = true;
+      try { dark = !window.matchMedia || window.matchMedia('(prefers-color-scheme: light)').matches === false; } catch (e) { dark = true; }
+      theme = dark ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.lang = W.lang;
+    document.documentElement.dir = W.lang === 'ar' ? 'rtl' : 'ltr';
+    document.body.setAttribute('dir', W.lang === 'ar' ? 'rtl' : 'ltr');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a110e' : '#f6f3ea');
+  };
+
+  function headerHTML() {
+    var day = W.nowDay();
+    return '<div class="topbar"><div class="topbar-in">' +
+      '<div class="brand"><div class="brand-mark">و</div><div><div class="brand-name">' + W.esc(W.t('app')) + '</div>' +
+      '<div class="brand-sub">' + W.esc(W.fmtDay(day)) + '</div></div></div>' +
+      '<div class="top-actions">' +
+      '<button class="icon-btn" type="button" data-act="cycleTheme" aria-label="' + W.esc(W.t('theme')) + '">' +
+      (document.documentElement.getAttribute('data-theme') === 'dark' ? '☾' : '☀') + '</button>' +
+      '<button class="icon-btn" type="button" data-act="toggleLang" aria-label="' + W.esc(W.t('language')) + '">' + (W.lang === 'ar' ? 'EN' : 'ع') + '</button>' +
+      '</div></div></div>';
+  }
+
+  function tabbarHTML() {
+    return '<nav class="tabbar" aria-label="tabs"><div class="tabbar-in">' + TABS.map(function (t) {
+      return '<button class="tab" type="button" data-act="nav" data-tab="' + t.id + '"' + (W.ui.tab === t.id && !W.ui.sub ? ' aria-current="page"' : '') + '>' +
+        '<span class="ti" aria-hidden="true">' + t.icon + '</span><span>' + W.esc(W.t(t.key)) + '</span></button>';
+    }).join('') + '</div></nav>';
+  }
+
+  function contentHTML() {
+    if (W.ui.sub) {
+      if (W.ui.sub === 'analytics') return W.viewAnalytics();
+      if (W.ui.sub === 'reports') return W.viewReports();
+      if (W.ui.sub === 'search') return W.viewSearch();
+      if (W.ui.sub === 'settings') return W.viewSettings();
+      if (W.ui.sub === 'backup') return W.viewBackup();
+      if (W.ui.sub === 'about') return W.viewAbout();
+    }
+    if (W.ui.tab === 'record') return W.viewRecord();
+    if (W.ui.tab === 'calendar') return W.viewCalendar();
+    if (W.ui.tab === 'compare') return W.viewCompare();
+    if (W.ui.tab === 'more') return W.viewMore();
+    return W.viewToday();
+  }
+
+  W.render = function (opts) {
+    opts = opts || {};
+    W.applyChrome();
+    var y = opts.keep ? window.scrollY : 0;
+    var banner = W.storageOk ? '' :
+      '<div class="note" style="margin-bottom:12px">⚠ ' + W.esc(W.t('storageWarn')) + '</div>';
+    var fab = (W.ui.tab === 'today' || W.ui.tab === 'record') && !W.ui.sub
+      ? '<button class="fab" type="button" data-act="openQuick" aria-label="' + W.esc(W.t('quickAdd')) + '">＋</button>' : '';
+    document.getElementById('root').innerHTML = headerHTML() +
+      '<main class="app" id="view" style="padding-top:14px">' + banner + contentHTML() + '</main>' +
+      fab + tabbarHTML() +
+      '<div class="toasts" id="toasts" aria-live="polite"></div>';
+    if (opts.keep) window.scrollTo(0, y);
+    else window.scrollTo(0, 0);
+    if (opts.focus) {
+      var el = W.q(opts.focus);
+      if (el) { el.focus(); try { var v = el.value; el.value = ''; el.value = v; } catch (e) { } }
+    }
+  };
+  W.renderKeepScroll = function () { W.render({ keep: true, focus: '#q' }); };
+
+  W.on('nav', function (data) {
+    W.ui.tab = data.tab;
+    W.ui.sub = '';
+    W.render();
+  });
+  W.on('cycleTheme', function () {
+    var order = ['auto', 'light', 'dark'];
+    var cur = W.state.settings.theme || 'auto';
+    W.state.settings.theme = order[(order.indexOf(cur) + 1) % order.length];
+    W.save();
+    W.render({ keep: true });
+    W.toast(W.t('theme') + ': ' + W.t('theme' + W.state.settings.theme.charAt(0).toUpperCase() + W.state.settings.theme.slice(1)));
+  });
+  W.on('toggleLang', function () {
+    W.state.settings.lang = W.lang === 'ar' ? 'en' : 'ar';
+    W.lang = W.state.settings.lang;
+    W.save();
+    W.render();
+  });
+
+  W.init = function () {
+    W.applyChrome();
+    W.render();
+    if (!W.state.onboarded) W.openOnboarding();
+    try {
+      var mq = window.matchMedia('(prefers-color-scheme: light)');
+      var on = function () { if ((W.state.settings.theme || 'auto') === 'auto') W.applyChrome(); };
+      if (mq.addEventListener) mq.addEventListener('change', on);
+    } catch (e) { }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', W.init);
+  else W.init();
+})();
+</script>
+</body>
+</html>
