@@ -345,6 +345,20 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   .hero { grid-template-columns: 160px 1fr; }
   .ring { width: 160px; height: 160px; }
 }
+
+/* prayer cards */
+.pcard { padding: 14px; }
+.pc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pc-name { font-weight: 750; font-size: 15.5px; letter-spacing: -.01em; }
+.pc-head .chip { margin-inline-start: auto; }
+.pc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 0; border-top: 1px solid var(--line); }
+.pc-row:first-of-type { border-top: 0; }
+.pc-row.done { background: var(--green-soft); border-radius: 12px; padding-inline: 10px; margin-inline: -6px; border-top-color: transparent; }
+.pc-label { font-weight: 650; font-size: 13.5px; }
+.pc-sub { font-size: 11.5px; color: var(--ink3); margin-top: 1px; }
+.pc-row .end { margin-inline-start: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.pc-row .picks { gap: 6px; }
+.pc-row .pick { min-height: 34px; padding: 6px 11px; font-size: 12.5px; }
 </style>
 </head>
 <body dir="rtl">
@@ -441,6 +455,10 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       morningAdhkar: 'أذكار الصباح', eveningAdhkar: 'أذكار المساء', morningHint: 'بعد الفجر', eveningHint: 'بعد العصر',
       adhkarDone: 'تمّت القراءة', adhkarUndo: 'إلغاء', adhkarSaved: 'تم تسجيل الأذكار', adhkarRemoved: 'تم إلغاء الأذكار',
       dhikrWeighted: 'متوسط مرجّح بتكرار كل ذكر في اليوم', dhikrRepsCol: 'التكرار اليومي',
+      prayerOf: 'صلاة {p}', fardPart: 'الفرض', sunnahPart: 'السنة الرواتب', beforePart: 'قبلية', afterPart: 'بعدية',
+      bothParts: 'الاتنين', noSunnah: 'لا سنة راتبة', postAdhkar: 'أذكار ما بعد الصلاة', postAdhkarHint: 'استغفار ×٣ + اللهم أنت السلام + تسبيح ٣٣/٣٣/٣٤',
+      recordedBoth: 'مسجّلة', sunnahSaved: 'تم تسجيل السنة', sunnahRemoved: 'تم إلغاء السنة', postSaved: 'تم تسجيل أذكار ما بعد الصلاة',
+      manualFor: 'يدوي', extraNafl: 'نوافل إضافية', addExtraNafl: 'قيام / وتر / سنن',
       goalMinLabel: 'دقيقة',
       lastNDays: 'آخر {n} يوماً'
     },
@@ -527,6 +545,10 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       morningAdhkar: 'Morning adhkar', eveningAdhkar: 'Evening adhkar', morningHint: 'after Fajr', eveningHint: 'after Asr',
       adhkarDone: 'Recited', adhkarUndo: 'Undo', adhkarSaved: 'Adhkar recorded', adhkarRemoved: 'Adhkar removed',
       dhikrWeighted: 'Weighted by how often each is said in a day', dhikrRepsCol: 'Daily reps',
+      prayerOf: '{p} prayer', fardPart: 'Obligatory', sunnahPart: 'Sunnah rawatib', beforePart: 'Before', afterPart: 'After',
+      bothParts: 'Both', noSunnah: 'No rawatib', postAdhkar: 'Post-prayer adhkar', postAdhkarHint: 'Istighfar ×3 + Allahumma anta al-Salam + tasbih 33/33/34',
+      recordedBoth: 'recorded', sunnahSaved: 'Sunnah recorded', sunnahRemoved: 'Sunnah removed', postSaved: 'Post-prayer adhkar recorded',
+      manualFor: 'Manual', extraNafl: 'Extra voluntary', addExtraNafl: 'Qiyam / Witr / Sunnah',
       goalMinLabel: 'min',
       lastNDays: 'Last {n} days'
     }
@@ -706,6 +728,16 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   };
   W.dhikrEntry = function (day) {
     return W.state.entries.find(function (e) { return e.day === day && e.cat === 'dhikr' && e.kind === 'total'; }) || null;
+  };
+  W.sunnahEntry = function (day, kind, side) {
+    return W.state.entries.find(function (e) {
+      return e.day === day && e.cat === 'nafl' && e.kind === 'sunnah_' + side && e.forFard === kind;
+    }) || null;
+  };
+  W.postEntry = function (day, kind) {
+    return W.state.entries.find(function (e) {
+      return e.day === day && e.cat === 'dhikr' && e.kind === 'post' && e.forFard === kind;
+    }) || null;
   };
   W.adhkarEntry = function (day, which) {
     return W.state.entries.find(function (e) { return e.day === day && e.cat === 'dhikr' && e.kind === which; }) || null;
@@ -955,6 +987,18 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   }
   MORNING.forEach(function (x) { x.sec = dur(x.ar, !!x.quran); });
   EVENING.forEach(function (x) { x.sec = dur(x.ar, !!x.quran); });
+
+  /* أذكار ما بعد الصلاة: استغفار ×3، اللهم أنت السلام، ثم التسبيح 33/33/34 */
+  var POST = [
+    { ar: 'أستغفر الله', reps: 3 },
+    { ar: 'اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام', reps: 1 },
+    { ar: 'سبحان الله', reps: 33 },
+    { ar: 'الحمد لله', reps: 33 },
+    { ar: 'الله أكبر', reps: 34 }
+  ];
+  POST.forEach(function (x) { x.sec = dur(x.ar, false); });
+  W.POST_REF = POST;
+  W.POST_SEC = Math.round(POST.reduce(function (t, x) { return t + x.sec * x.reps; }, 0));
 
   W.DHIKR_REF = REF;
   W.DHIKR_RATE = RATE;
@@ -1498,41 +1542,81 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   W._lastDeleted = null;
 
   /* ------------------------------------------------------------- fragments */
-  W.prayerRow = function (kind, day) {
-    var e = W.fardEntry(day, kind);
-    var def = W.state.settings.pdef[kind] || 0;
-    var rak = W.sunnahRakahs(kind);
+  function elemRow(opts) {
     var right;
-    if (e) {
-      var sun = e.withSunnah && rak ? '<span class="chip gold">' + W.esc(W.t('sunnahWith', { n: rak })) + '</span>' : '';
-      right = '<span class="chip green">' + W.esc(W.fmtDur(e.sec)) + '</span>' + sun + W.methodPill(e.method) +
-        '<button class="icon-btn" type="button" data-act="editEntry" data-id="' + e.id + '" aria-label="' + W.esc(W.t('edit')) + '">✎</button>' +
-        '<button class="icon-btn" type="button" data-act="delEntry" data-id="' + e.id + '" aria-label="' + W.esc(W.t('delete')) + '">✕</button>';
+    if (opts.entry) {
+      right = '<span class="chip green">' + W.esc(W.fmtDur(opts.entry.sec)) + '</span>' + W.methodPill(opts.entry.method) +
+        '<button class="icon-btn" type="button" data-act="editEntry" data-id="' + opts.entry.id + '" aria-label="' + W.esc(W.t('edit')) + '">✎</button>' +
+        '<button class="icon-btn" type="button" data-act="delEntry" data-id="' + opts.entry.id + '" aria-label="' + W.esc(W.t('delete')) + '">✕</button>';
     } else {
-      right = '<button class="btn sm primary" type="button" data-act="fardAuto" data-kind="' + kind + '">' + W.esc(W.t('markDone')) + '</button>' +
-        (rak ? '<button class="btn sm" type="button" data-act="fardWithSunnah" data-kind="' + kind + '">' + W.esc(W.t('withSunnah')) + ' +' + rak + '</button>' : '') +
-        '<button class="btn sm ghost" type="button" data-act="fardManual" data-kind="' + kind + '">' + W.esc(W.t('addManual')) + '</button>';
+      right = (opts.actions || []).join('');
     }
-    var adhkar = '';
-    if (kind === 'fajr' || kind === 'asr') {
+    return '<div class="pc-row' + (opts.entry ? ' done' : '') + '">' +
+      '<div class="grow"><div class="pc-label">' + W.esc(opts.label) + '</div>' +
+      (opts.sub ? '<div class="pc-sub">' + W.esc(opts.sub) + '</div>' : '') + '</div>' +
+      '<div class="end">' + right + '</div></div>';
+  }
+
+  W.prayerCard = function (kind, day) {
+    var st = W.state.settings, rak = st.rakahSec || 120;
+    var fard = W.fardEntry(day, kind);
+    var sun = W.SUNNAH[kind] || { before: 0, after: 0 };
+    var bE = W.sunnahEntry(day, kind, 'before'), aE = W.sunnahEntry(day, kind, 'after');
+    var post = W.postEntry(day, kind);
+    var pdef = st.pdef[kind] || 0;
+
+    var rows = '';
+    rows += elemRow({
+      label: W.t('fardPart'), sub: fard ? W.t('recorded') + ' · ' + W.fmtClock(fard.start) : pdef + ' ' + W.t('minutesShort') + ' · ' + W.t('notRecorded'),
+      entry: fard,
+      actions: [
+        '<button class="btn sm primary" type="button" data-act="fardAuto" data-kind="' + kind + '">' + W.esc(W.t('markDone')) + '</button>',
+        '<button class="btn sm ghost" type="button" data-act="fardManual" data-kind="' + kind + '">' + W.esc(W.t('addManual')) + '</button>'
+      ]
+    });
+
+    var chips = '';
+    if (sun.before) {
+      chips += '<button type="button" class="pick" data-act="sunnahToggle" data-kind="' + kind + '" data-side="before" aria-pressed="' + !!bE + '">' +
+        W.esc(W.t('beforePart')) + ' ' + sun.before + (bE ? ' ✓' : '') + '</button>';
+    }
+    if (sun.after) {
+      chips += '<button type="button" class="pick" data-act="sunnahToggle" data-kind="' + kind + '" data-side="after" aria-pressed="' + !!aE + '">' +
+        W.esc(W.t('afterPart')) + ' ' + sun.after + (aE ? ' ✓' : '') + '</button>';
+    }
+    if (sun.before && sun.after) {
+      chips += '<button type="button" class="pick" data-act="sunnahBoth" data-kind="' + kind + '" aria-pressed="' + (!!bE && !!aE) + '">' +
+        W.esc(W.t('bothParts')) + ' ' + (sun.before + sun.after) + '</button>';
+    }
+    var sunTotal = (bE ? bE.sec : 0) + (aE ? aE.sec : 0);
+    rows += '<div class="pc-row"><div class="grow"><div class="pc-label">' + W.esc(W.t('sunnahPart')) + '</div>' +
+      '<div class="pc-sub">' + (sun.before + sun.after ? (sunTotal ? W.esc(W.fmtDur(sunTotal)) + ' · ' + W.esc(W.t('recorded')) : W.esc(W.t('notRecorded'))) : W.esc(W.t('noSunnah'))) + '</div></div>' +
+      '<div class="end"><div class="picks">' + (chips || '') + '</div></div></div>';
+
+    rows += elemRow({
+      label: W.t('postAdhkar'), sub: W.t('postAdhkarHint') + ' · ' + W.fmtDur(W.POST_SEC),
+      entry: post,
+      actions: ['<button class="btn sm primary" type="button" data-act="postToggle" data-kind="' + kind + '">' + W.esc(W.t('record')) + '</button>']
+    });
+
+    if (kind === 'fajr' || kind === 'asr' || kind === 'maghrib') {
       var which = kind === 'fajr' ? 'morning' : 'evening';
-      var label = kind === 'fajr' ? W.t('morningAdhkar') : W.t('eveningAdhkar');
-      var hint = kind === 'fajr' ? W.t('morningHint') : W.t('eveningHint');
-      var secs = kind === 'fajr' ? W.MORNING_SEC : W.EVENING_SEC;
-      var done = W.adhkarEntry(day, which);
-      adhkar = '<div class="prayer" style="margin-top:8px;background:var(--card)">' +
-        '<div class="picon">' + (done ? '✓' : '🌤') + '</div>' +
-        '<div class="grow"><div class="pname">' + W.esc(label) + '</div>' +
-        '<div class="pmeta">' + W.esc(hint) + ' · ' + W.esc(W.fmtDur(secs)) + ' · ' + (done ? W.esc(W.t('adhkarDone')) : W.esc(W.t('notRecorded'))) + '</div></div>' +
-        '<div class="end">' + (done
-          ? '<button class="btn sm ghost" type="button" data-act="adhkarToggle" data-which="' + which + '">' + W.esc(W.t('adhkarUndo')) + '</button>'
-          : '<button class="btn sm primary" type="button" data-act="adhkarToggle" data-which="' + which + '">' + W.esc(W.t('adhkarDone')) + '</button>') + '</div></div>';
+      var adh = W.adhkarEntry(day, which);
+      rows += elemRow({
+        label: kind === 'fajr' ? W.t('morningAdhkar') : W.t('eveningAdhkar'),
+        sub: (kind === 'fajr' ? W.t('morningHint') : W.t('eveningHint')) + ' · ' + W.fmtDur(kind === 'fajr' ? W.MORNING_SEC : W.EVENING_SEC),
+        entry: adh,
+        actions: ['<button class="btn sm primary" type="button" data-act="adhkarToggle" data-which="' + which + '">' + W.esc(W.t('adhkarDone')) + '</button>']
+      });
     }
-    return '<div class="prayer' + (e ? ' done' : '') + '">' +
-      '<div class="picon">' + (e ? '✓' : '🕌') + '</div>' +
-      '<div class="grow"><div class="pname">' + W.esc(W.t(kind)) + '</div>' +
-      '<div class="pmeta">' + (e ? W.esc(W.t('recorded')) + ' · ' + W.fmtClock(e.start) : def + ' ' + W.t('minutesShort') + ' · ' + W.esc(W.t('notRecorded'))) + '</div></div>' +
-      '<div class="end">' + right + '</div></div>' + adhkar;
+
+    var total = (fard ? fard.sec : 0) + sunTotal + (post ? post.sec : 0) +
+      ((kind === 'fajr' || kind === 'asr' || kind === 'maghrib') ? (function () { var a = W.adhkarEntry(day, kind === 'fajr' ? 'morning' : 'evening'); return a ? a.sec : 0; })() : 0);
+
+    return '<div class="card pcard">' +
+      '<div class="pc-head"><span class="pc-name">' + W.esc(W.t('prayerOf', { p: W.t(kind) })) + '</span>' +
+      '<span class="chip ' + (total ? 'green' : '') + '">' + W.esc(W.fmtDur(total)) + '</span></div>' +
+      rows + '</div>';
   };
 
   W.timelineHTML = function (list, opts) {
@@ -1613,14 +1697,7 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
   /* --------------------------------------------------------------- record */
   W.viewRecord = function () {
     var day = W.nowDay(), st = W.dayStats(day);
-    var fard = '<div class="card"><div class="stack" style="display:grid;gap:8px">' +
-      W.FARD.map(function (k) { return W.prayerRow(k, day); }).join('') + '</div></div>';
-
-    var nafl = '<div class="card"><div class="picks">' +
-      W.NAFL_PRESETS.map(function (p) {
-        return '<button type="button" class="pick" data-act="naflOpen" data-key="' + p.key + '">' + W.esc(W.t(p.label)) + ' · ' + p.qty + '</button>';
-      }).join('') + '</div>' +
-      '<p class="hint" style="margin-top:8px">' + W.esc(W.t('rakahDuration')) + ': ' + W.state.settings.rakahSec + 's</p></div>';
+    var cards = W.FARD.map(function (k) { return W.prayerCard(k, day); }).join('');
 
     var dEnt = W.dhikrEntry(day);
     var dhikr = '<div class="card">' +
@@ -1631,21 +1708,26 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
       '<span class="note info" style="flex:1" id="dhikrPreview">' + W.esc(W.t('dhikrComputed')) + ': ' + W.esc(W.fmtDur((dEnt ? dEnt.qty : 0) * W.dhikrSec())) + ' · ' + W.dhikrSec() + ' ' + W.t('seconds') + ' / ' + W.t('perRep') + '</span>' +
       '<button class="btn primary" type="button" data-act="saveDhikrTotal">' + W.esc(W.t('save')) + '</button></div></div>';
 
-    var quran = '<div class="card"><div class="row"><div class="grow"><div class="name" style="font-weight:650">' + W.esc(W.t('quran_full')) + '</div>' +
-      '<div class="muted small">' + W.state.settings.quranSec / 60 + ' ' + W.t('minutesShort') + ' / ' + W.t('page') + '</div></div>' +
+    var quran = '<div class="card"><div class="row"><div class="grow"><div class="pc-label">' + W.esc(W.t('quran_full')) + '</div>' +
+      '<div class="pc-sub">' + (W.state.settings.quranSec / 60) + ' ' + W.t('minutesShort') + ' / ' + W.t('page') + '</div></div>' +
       '<button class="btn sm primary" type="button" data-act="quranOpen">' + W.esc(W.t('add')) + '</button></div></div>';
 
-    var other = '<div class="card"><div class="row"><div class="grow"><div class="name" style="font-weight:650">' + W.esc(W.t('other_full')) + '</div>' +
-      '<div class="muted small">' + W.esc(W.t('manualHint')) + '</div></div>' +
+    var nafl = '<div class="card"><div class="picks">' +
+      W.NAFL_PRESETS.map(function (p) {
+        return '<button type="button" class="pick" data-act="naflOpen" data-key="' + p.key + '">' + W.esc(W.t(p.label)) + ' · ' + p.qty + '</button>';
+      }).join('') + '</div>' +
+      '<p class="hint" style="margin-top:8px">' + W.esc(W.t('rakahDuration')) + ': ' + W.state.settings.rakahSec + 's</p></div>';
+
+    var other = '<div class="card"><div class="row"><div class="grow"><div class="pc-label">' + W.esc(W.t('other_full')) + '</div>' +
+      '<div class="pc-sub">' + W.esc(W.t('manualHint')) + '</div></div>' +
       '<button class="btn sm" type="button" data-act="otherOpen">' + W.esc(W.t('add')) + '</button></div></div>';
 
-    return '<div class="card"><div class="row"><div class="grow"><div class="muted small">' + W.esc(W.fmtDay(day)) + '</div>' +
-      '<div style="font-size:20px;font-weight:750">' + W.esc(W.fmtDur(st.sec)) + ' · ' + W.fmtPct(st.pct) + '</div></div>' +
-      '<button class="btn sm" type="button" data-act="openQuick">' + W.esc(W.t('quickAdd')) + '</button></div></div>' +
-      '<div class="sec">' + W.secHead(W.t('fard_full'), st.byCat.fard ? W.fmtDur(st.byCat.fard) : '') + fard + '</div>' +
-      '<div class="sec">' + W.secHead(W.t('nafl_full'), st.byCat.nafl ? W.fmtDur(st.byCat.nafl) : '') + nafl + '</div>' +
+    return '<div class="card" style="margin-bottom:12px"><div class="row"><div class="grow"><div class="muted small">' + W.esc(W.fmtDay(day)) + '</div>' +
+      '<div style="font-size:20px;font-weight:750">' + W.esc(W.fmtDur(st.sec)) + ' · ' + W.fmtPct(st.pct) + '</div></div></div></div>' +
+      '<div class="stack" style="display:grid;gap:10px">' + cards + '</div>' +
       '<div class="sec">' + W.secHead(W.t('dhikr_full'), st.byCat.dhikr ? W.fmtDur(st.byCat.dhikr) : '') + dhikr + '</div>' +
       '<div class="sec">' + W.secHead(W.t('quran_full'), st.byCat.quran ? W.fmtDur(st.byCat.quran) : '') + quran + '</div>' +
+      '<div class="sec">' + W.secHead(W.t('extraNafl'), st.byCat.nafl ? W.fmtDur(st.byCat.nafl) : '') + nafl + '</div>' +
       '<div class="sec">' + W.secHead(W.t('other_full'), st.byCat.other ? W.fmtDur(st.byCat.other) : '') + other + '</div>' +
       '<div class="sec">' + W.secHead(W.t('timeline'), st.count ? st.count + ' ' + W.t('entries') : '') +
       '<div class="card">' + W.timelineHTML(W.entriesOf(day).slice().reverse()) + '</div></div>';
@@ -1661,30 +1743,58 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
     W.render();
   });
 
-  W.on('fardWithSunnah', function (data) {
-    var day = W.nowDay(), kind = data.kind;
-    if (W.fardEntry(day, kind)) { W.toast(W.t('alreadyRecorded')); return; }
-    var st = W.state.settings;
-    var fardSec = (st.pdef[kind] || 0) * 60;
+  function sunnahSec(kind, side) {
+    var st = W.state.settings, sun = W.SUNNAH[kind] || { before: 0, after: 0 };
+    return (side === 'before' ? sun.before : sun.after) * (st.rakahSec || 120);
+  }
+  function addSunnah(day, kind, side) {
     var sun = W.SUNNAH[kind] || { before: 0, after: 0 };
-    var rak = sun.before + sun.after;
-    var sunSec = rak * (st.rakahSec || 120);
-    var start = W.nextStart(day);
-    if (sun.before) start = Math.max(0, start - Math.ceil(sun.before * (st.rakahSec || 120) / 60));
-    var fard = W.addEntry({ cat: 'fard', kind: kind, sec: fardSec, method: 'auto', qty: 1, unit: null, start: start, day: day, withSunnah: true });
-    if (rak) {
-      var parts = [];
-      if (sun.before) parts.push(sun.before + ' ' + W.t('before'));
-      if (sun.after) parts.push(sun.after + ' ' + W.t('after'));
-      W.addEntry({
-        cat: 'nafl', kind: 'sunnah', qty: rak, unit: 'rakah', sec: sunSec, method: 'auto',
-        label: W.t('sunnahOf', { p: W.t(kind) }), note: parts.join(' · '),
-        start: fard.start + Math.ceil(fardSec / 60), day: day, forFard: kind
-      });
-    }
-    W.toast(W.t('sunnahAdded') + ' · ' + W.fmtDur(fardSec + sunSec));
+    var n = side === 'before' ? sun.before : sun.after;
+    if (!n) return null;
+    var fard = W.fardEntry(day, kind);
+    var start = fard ? (side === 'before' ? Math.max(0, fard.start - Math.ceil(n * (W.state.settings.rakahSec || 120) / 60)) : fard.start + Math.ceil(fard.sec / 60)) : W.nextStart(day);
+    return W.addEntry({
+      cat: 'nafl', kind: 'sunnah_' + side, forFard: kind, qty: n, unit: 'rakah',
+      sec: sunnahSec(kind, side), method: 'auto',
+      label: W.t('sunnahOf', { p: W.t(kind) }) + ' · ' + W.t(side === 'before' ? 'beforePart' : 'afterPart'),
+      start: start, day: day
+    });
+  }
+
+  W.on('sunnahToggle', function (data) {
+    var day = W.nowDay(), kind = data.kind, side = data.side;
+    var e = W.sunnahEntry(day, kind, side);
+    if (e) { W.removeEntry(e.id); W.toast(W.t('sunnahRemoved')); }
+    else { addSunnah(day, kind, side); W.toast(W.t('sunnahSaved') + ' · ' + W.fmtDur(sunnahSec(kind, side))); }
     W.render();
   });
+
+  W.on('sunnahBoth', function (data) {
+    var day = W.nowDay(), kind = data.kind;
+    var b = W.sunnahEntry(day, kind, 'before'), a = W.sunnahEntry(day, kind, 'after');
+    if (b && a) { W.removeEntry(b.id); W.removeEntry(a.id); W.toast(W.t('sunnahRemoved')); }
+    else {
+      if (!b) addSunnah(day, kind, 'before');
+      if (!a) addSunnah(day, kind, 'after');
+      W.toast(W.t('sunnahSaved') + ' · ' + W.fmtDur(sunnahSec(kind, 'before') + sunnahSec(kind, 'after')));
+    }
+    W.render();
+  });
+
+  W.on('postToggle', function (data) {
+    var day = W.nowDay(), kind = data.kind;
+    var e = W.postEntry(day, kind);
+    if (e) { W.removeEntry(e.id); W.toast(W.t('adhkarRemoved')); W.render(); return; }
+    var fard = W.fardEntry(day, kind);
+    W.addEntry({
+      cat: 'dhikr', kind: 'post', forFard: kind, qty: 1, unit: 'set', sec: W.POST_SEC, method: 'auto',
+      label: W.t('postAdhkar') + ' · ' + W.t(kind),
+      start: fard ? Math.min(1439, fard.start + Math.ceil(fard.sec / 60)) : W.nextStart(day), day: day
+    });
+    W.toast(W.t('postSaved') + ' · ' + W.fmtDur(W.POST_SEC));
+    W.render();
+  });
+
   W.on('fardManual', function (data) { W.openPrayer(data.kind); });
   W.on('prayerTap', function (data) {
     var e = W.fardEntry(W.nowDay(), data.kind);
@@ -2448,12 +2558,22 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
 
   W.on('deleteAll', function () {
     W.confirm(W.t('deleteAll'), W.t('deleteAllHint'), function () {
-      W.reset();
+      var keep = W.state.settings;
+      W.state = W.defaultState();
+      W.state.settings = keep;          /* keep the user's settings (goal, averages, theme, language) */
       W.state.onboarded = true;
+      W.state.entries = [];
+      W.state.dayNotes = {};
       W.save();
       W.ui.sub = '';
+      W.ui.tab = 'today';
       W.toast(W.t('deletedAll'));
       W.render();
+      setTimeout(function () {
+        W.ui.tab = 'today'; W.ui.sub = '';
+        try { history.replaceState({ tab: 'today', sub: '' }, '', '#/today'); } catch (e) { }
+        W.render();
+      }, 120);
     }, W.t('yesDelete'));
   });
 
@@ -2575,11 +2695,9 @@ input[type="date"].input, input[type="time"].input { font-family: var(--font); }
     var y = opts.keep ? window.scrollY : 0;
     var banner = W.storageOk ? '' :
       '<div class="note" style="margin-bottom:12px">⚠ ' + W.esc(W.t('storageWarn')) + '</div>';
-    var fab = (W.ui.tab === 'today' || W.ui.tab === 'record') && !W.ui.sub
-      ? '<button class="fab" type="button" data-act="openQuick" aria-label="' + W.esc(W.t('quickAdd')) + '">＋</button>' : '';
     document.getElementById('root').innerHTML = headerHTML() +
       '<main class="app" id="view" style="padding-top:14px">' + banner + contentHTML() + '</main>' +
-      fab + tabbarHTML() +
+      tabbarHTML() +
       '<div class="toasts" id="toasts" aria-live="polite"></div>';
     if (opts.keep) window.scrollTo(0, y);
     else window.scrollTo(0, 0);
